@@ -71,8 +71,8 @@ function draw(tv){
   if(E<0){txt(D.faces?`Game ${GAME} · Pick a face 👇`:`Game ${GAME} · Pick a color 👇`,385,56*(1+.18*Math.exp(-TV*7)),'#fff',al);
    if(!st&&duel.length>=2)txt('TWO 64s! Who makes the 👑? 👀',437,38*(1+.05*Math.sin(t*14)),'#ffd23f',al);
    else if(!st&&f64)txt(`${NAMES[first64.c]} hits 64! 👀 64 + 64 = 👑`,437,38*(1+.12*Math.exp(-(t-first64.t)*6)),'#ffd23f',al);
-   else txt(TV<4.2?'Same numbers merge · newest color takes it':'64 + 64 = 👑 · first color to make it wins',437,TV<4.2?34:36,'#ffd23f',al*(TV<4.2?1:ease((TV-4.2)/.3)))}
-  else{const s=1+.22*Math.exp(-E*5);txt(NAMES[WIN]+' WINS THE 👑!',390,60*s,'#ffd23f',al);txt(E>=1.6?'Did your color win? 💬':(D.king.lose!==WIN?`64 + 64 = 👑 · stolen from ${NAMES[D.king.lose]}!`:'64 + 64 = 👑'),446,38,'#fff',al*(E>=1.6?ease((E-1.6)/.35):1))}
+   else txt(TV<4.2?'Same numbers merge · newest color takes it':D.clock?`64 + 64 = 👑 · game clock ⏱ ${t.toFixed(1)} s`:'64 + 64 = 👑 · first color to make it wins',437,TV<4.2?34:36,'#ffd23f',al*(TV<4.2?1:ease((TV-4.2)/.3)))}
+  else{const s=1+.22*Math.exp(-E*5);txt(NAMES[WIN]+' WINS THE 👑!',390,60*s,'#ffd23f',al);txt(E>=1.6?(D.clock?`👑 at ${D.king.t.toFixed(1)} s · did you guess it? 💬`:'Did your color win? 💬'):(D.king.lose!==WIN?`64 + 64 = 👑 · stolen from ${NAMES[D.king.lose]}!`:'64 + 64 = 👑'),446,38,'#fff',al*(E>=1.6?ease((E-1.6)/.35):1))}
   for(let i=0;i<4;i++){const cx0=175+i*217,isT=!st&&E<0&&tieTop.includes(i),isL=E<0?(LD===i||isT):i===WIN,pulse=!st&&f64&&i===first64.c?.5+.5*Math.sin(t*16):0;
    x.save();x.globalAlpha=al;if(isL||pulse){x.strokeStyle=`rgba(255,210,63,${isT?.6+.35*Math.sin(t*9):isL?.95:pulse})`;x.shadowColor='#ffd23f';x.shadowBlur=14;x.lineWidth=4;x.beginPath();x.roundRect(cx0-98,470,196,136,22);x.stroke()}x.restore();
    txt(NAMES[i],514,30,col(i,72),al,cx0,170);
