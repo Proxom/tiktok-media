@@ -12,3 +12,8 @@ Rebuild: cd tools/merge-arena/race && GAME=4 WINEX=2 CLOCK=1 S0=1.3 FF=1.5 FF0=7
 Result: seed 4029, GREEN wins (king = 64 GREEN + 64 BLUE, stolen from BLUE), 3 lead changes, 107 drops (27/27/26/27), 89 merges, king at game clock 23.24 s = video 21.10 s / 25.62 s (82.4 %).
 check.js PASS: maxOverlap 3.44 px, maxStep/r 0.069, tunnel 0, 600 Hz, passes 6. Voices 14 (6 oof, 6 eep, giggle, ooo).
 Next E (Game 5): WINEX=3 (GREEN) GAME=5; keep CLOCK=1 if the test is not below median.
+Gate: 1080x1920 h264 60 fps yuv420p, AAC, 25.62 s; first/last YAVG 35.7/31.7 (no black); -13.9 LUFS, TP -7.7; 4 kHz band -48.6 LUFS (34.7 dB under); qc_scan: no spikes/silence/black (steps at 1266 = king flash, 1420-23 = follow-pill dim, by design); pyspellchecker clean; safe zones clear.
+Review v1: 7.4 (hook 7, polish 8, clarity 7, pacing 7, payoff 8), LOGIC PASS -> scheduled 12 Dec 17:00 Europe/London, Metricool 462023837 (PENDING).
+Reviewer top fixes for the NEXT E (engine work, not this video): 1) win text "<COLOR> TAKES THE 👑!" + follow pill fades ~0.3 s before the end and the dropper returns to its frame-0 state (seamless loop); 2) start with 2-3 balls already falling so frame 0 is not empty; 3) callout when a trailing color reaches 32 ("GREEN is coming…") or more 1.5x over a long one-leader plateau.
+Caption: Game 4 ⏱ YELLOW won Game 3. Same numbers merge, the newest color takes it. Pick a face, then guess the second the 👑 appears 👇 Follow for Game 5 #satisfying #physics #simulation #oddlysatisfying
+Title: Game 4 ⏱ Pick a face! Guess the second the 👑 appears 👇
