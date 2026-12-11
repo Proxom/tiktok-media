@@ -51,8 +51,8 @@ function draw(tv){
  if(caught&&er>=.2&&er<1.8){const er0=er;{const er=er0-.2,k=er/1.6;x.save();x.beginPath();x.arc(CX,CY,R-HT,0,7);x.clip();x.shadowColor='#ffd23f';x.shadowBlur=12;for(let i=0;i<46;i++){const a=i*2.39996,h=((i*37)%11)/10,sp=220+400*h,rr=RR+sp*er,px=cat.px+Math.cos(a)*rr,py=cat.py+Math.sin(a)*rr+260*er*er;x.globalAlpha=Math.max(0,1-k)*.95;x.fillStyle=i%3===0?'#fff':i%3===1?'#ffd23f':RED(62);x.beginPath();x.arc(px,py,8*(1-k)+2.5,0,7);x.fill()}x.restore();
   if(er<.35){const g2=x.createRadialGradient(cat.px,cat.py,0,cat.px,cat.py,240);g2.addColorStop(0,`rgba(255,230,140,${.6*(1-er/.35)})`);g2.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g2;x.fillRect(cat.px-240,cat.py-240,480,480)}}}
  // DODGE! label above the runner
- if(lastD&&ds<.6&&!caught){const a=ds<.45?1:1-(ds-.45)/.15,sc=1+.3*Math.exp(-ds*8),up=P[1]-RR-40>680;txt('DODGE!',up?P[1]-RR-40:P[1]+RR+62,40*sc,'#fff',a,cl(P[0],240,760),300)}
- if(D.prev&&t>=D.prev&&t<D.prev+1.1&&!caught){const q=t-D.prev,al=q<.85?1:1-(q-.85)/.25;const ry0=D.frames[Math.max(0,Math.round(D.prev*FF)-1)][1];txt('NEW RECORD! 🏆',ry0<CY?CY+R-140:CY-R+150,78*(1+.35*Math.exp(-q*9)),'#ffd23f',al,CX,700)}
+ if(lastD&&ds<.6&&!caught&&!(D.prev&&t>=D.prev&&t<D.prev+1.1)){ /* 11 Dec: no DODGE! label while the NEW RECORD banner shows */const a=ds<.45?1:1-(ds-.45)/.15,sc=1+.3*Math.exp(-ds*8),up=P[1]-RR-40>680;txt('DODGE!',up?P[1]-RR-40:P[1]+RR+62,40*sc,'#fff',a,cl(P[0],240,760),300)}
+ /* 11 Dec: the in-ring NEW RECORD banner is gone (it covered the runner/DODGE!); the top-bar line pops instead */
  if(caught&&er<.25){x.fillStyle=`rgba(255,240,200,${.07*(1-er/.25)})`;x.fillRect(0,0,W,H)}
  const vg=x.createRadialGradient(W/2,H*.5,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=vg;x.fillRect(0,0,W,H);
  // top panel: hook + live counters
@@ -61,7 +61,7 @@ function draw(tv){
  const PB=D.prev,rec=PB&&t>=PB&&!caught?t-PB:-1;
  if(!caught){txt(PB?`1 vs 10 · ROUND ${D.round||2} 😬`:'1 vs 10 😬 How long does it last?',386,54*(1+.18*Math.exp(-tv*7)),'#fff',1);
   if(tv<3.6)txt(PB?`Record: ${PB.toFixed(1)} s. Will it beat it? 👇`:'Guess how many seconds it survives 👇',440,36,'#ffd23f',tv<3.2?1:1-(tv-3.2)/.4);
-  else if(rec>=0&&rec<1.6)txt(`NEW RECORD! Past ${PB.toFixed(1)} s 🏆`,440,38*(1+.25*Math.exp(-rec*7)),'#ffd23f',1);
+  else if(rec>=0)txt(`NEW RECORD! Past ${PB.toFixed(1)} s 🏆`,442,(rec<1.1?46:38)*(1+.45*Math.exp(-rec*6)),'#ffd23f',1,CX,820);
   else{const pc=Math.round(100*(1+D.cgrow*t)*D.vc0/D.vr);txt(ne<NC?`A new chaser every ${D.ENT} s · Chasers speed up ⚡`:`ALL 10 IN! Chaser speed ${pc}% of yours`,440,40,'#ffd23f',ease((tv-3.6)/.3))}}
  else{const s=1+.22*Math.exp(-er*5);txt(`CAUGHT by #${D.catcher+1} 😵`,392,62*s,RED(70),1);txt(PB?(ET>PB?`${ET.toFixed(1)} s · NEW RECORD 🏆 (was ${PB.toFixed(1)} s)`:`${ET.toFixed(1)} s · The record stays ${PB.toFixed(1)} s 💬`):`It lasted ${ET.toFixed(1)} s · Did you guess it? 💬`,448,42,'#fff',ease((er-.1)/.25))}
  // counters row
