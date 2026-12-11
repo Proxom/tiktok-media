@@ -5,11 +5,12 @@
 // Scripted steering (no AI training). Fixed timestep 600 Hz (10 sub-steps per 60 fps frame) + swept (continuous) checks every sub-step:
 // runner-chaser contact time is found exactly inside the sub-step; chaser-chaser pass-throughs and wall escapes are counted as tunnel (must be 0).
 // frames[k] = state at sim time (k+1)/60: [rx,ry, then per chaser x,y,on(0/1)].
-// node sim.js <out.js> [seed]  env: ENT T0 VR VC AR AC TIRE CGROW MINT MAXT MINCLOSE TAIL
+// node sim.js <out.js> [seed]  env: ENT T0 VR VC AR AC TIRE CGROW MINT MAXT MINCLOSE TAIL SEP SEPR SEPNEAR
+// SEP>0: chasers also push their steering away from chasers within SEPR px (weaker within SEPNEAR px of the runner) -> they spread out and come from several sides.
 const fs=require('fs');const OUT=process.argv[2]||'data.js',SEED=+process.argv[3]||1;
 const FPS=60,SUB=10,DT=1/(FPS*SUB),CX=+process.env.CX||500,CY=+process.env.CY||1030,R=+process.env.R||400,HT=9,RR=+process.env.RR||30,RC=+process.env.RC||27,NC=10;
 const E=(k,d)=>process.env[k]!==undefined?+process.env[k]:d;
-const ENT=E('ENT',1.8),T0=E('T0',1.2),VR=E('VR',560),VC=E('VC',430),AR=E('AR',2200),AC=E('AC',900),TIRE=E('TIRE',0),CGROW=E('CGROW',0),TAIL=E('TAIL',3.0),NEAR=E('NEAR',28),FAR=E('FAR',80),ND=E('ND',24),LA1=E('LA1',.3),LA2=E('LA2',.8),WM=E('WM',30),WP=E('WP',1.5),TURN=E('TURN',25),NOISE=E('NOISE',10),CL=E('CL',1),MCAP=E('MCAP',250),SOFT=E('SOFT',60),DTRIG=E('DTRIG',45),DASH=E('DASH',1.7),DDUR=E('DDUR',.35),DCD=E('DCD',1.6),KG=E('KG',7);
+const ENT=E('ENT',1.8),T0=E('T0',1.2),VR=E('VR',560),VC=E('VC',430),AR=E('AR',2200),AC=E('AC',900),TIRE=E('TIRE',0),CGROW=E('CGROW',0),TAIL=E('TAIL',3.0),NEAR=E('NEAR',28),FAR=E('FAR',80),ND=E('ND',24),LA1=E('LA1',.3),LA2=E('LA2',.8),WM=E('WM',30),WP=E('WP',1.5),TURN=E('TURN',25),NOISE=E('NOISE',10),CL=E('CL',1),MCAP=E('MCAP',250),SOFT=E('SOFT',60),DTRIG=E('DTRIG',45),DASH=E('DASH',1.7),DDUR=E('DDUR',.35),DCD=E('DCD',1.6),KG=E('KG',7),SEP=E('SEP',0),SEPR=E('SEPR',160),SEPNEAR=E('SEPNEAR',120);
 function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function run(seed){const rnd=rng(seed),RIN=R-HT;
  const ra=rnd()*6.283;const P={x:CX+Math.cos(ra)*60,y:CY+Math.sin(ra)*60,vx:0,vy:0,ph:rnd()*9,ph2:rnd()*9};
@@ -45,7 +46,10 @@ function run(seed){const rnd=rng(seed),RIN=R-HT;
    for(const c of C){if(!c.on)continue;
     if(endT===null){const tx0=P.x+P.vx*c.lead,ty0=P.y+P.vy*c.lead,dx=tx0-c.x,dy=ty0-c.y,d=Math.hypot(dx,dy)||1e-6;
      // flankers aim a little to one side of the runner while still far away
-     const sf=c.side*Math.min(1,d/400)*.5,ux=dx/d-dy/d*sf,uy=dy/d+dx/d*sf,ul=Math.hypot(ux,uy),vm=vmaxC(t);
+     const sf=c.side*Math.min(1,d/400)*.5;let ux=dx/d-dy/d*sf,uy=dy/d+dx/d*sf;
+     // SEPARATION (11 Dec, SEP>0): chasers steer away from other chasers closer than SEPR px (fades out near the runner), so they spread out instead of one blob
+     if(SEP>0){let sx=0,sy=0;for(const o of C){if(o===c||!o.on)continue;const ox=c.x-o.x,oy=c.y-o.y,od=Math.hypot(ox,oy)||1e-6;if(od<SEPR){const w=(1-od/SEPR);sx+=ox/od*w;sy+=oy/od*w}}const fade=Math.min(1,Math.max(0,(d-SEPNEAR)/200));ux+=sx*SEP*fade;uy+=sy*SEP*fade}
+     const ul=Math.hypot(ux,uy)||1e-6,vm=vmaxC(t);
      let ax=(ux/ul*vm-c.vx)*3,ay=(uy/ul*vm-c.vy)*3,al=Math.hypot(ax,ay);if(al>AC){ax*=AC/al;ay*=AC/al}c.vx+=ax*DT;c.vy+=ay*DT;let sp=Math.hypot(c.vx,c.vy);if(sp>vm*1.15){c.vx*=vm*1.15/sp;c.vy*=vm*1.15/sp}}
     else{const k=Math.exp(-1.6*DT);c.vx*=k;c.vy*=k}
     c.x+=c.vx*DT;c.y+=c.vy*DT;c.wc-=DT;
