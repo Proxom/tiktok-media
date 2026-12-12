@@ -18,7 +18,7 @@ ev=d['events'];merges=[e for e in ev if e['type']=='merge'];hits=[e for e in ev 
 hits.sort(key=lambda e:e['t'])
 k=0
 for e in merges:
-    if e['t']>=ET-1e-9:continue
+    if e['t']>=ET-1e-9 or e['t']<TM[0]:continue
     f=hz(MEL[k%len(MEL)]);k+=1;pan=(e['x']-CX)/520;w=1+.12*e['k']
     m.add(V(e['t']),m.marimba(f,.17*w,.8),pan);m.add(V(e['t']),m.wood(f/2,.05*w),pan)
 lastp=-9
