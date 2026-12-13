@@ -5,7 +5,7 @@
 // Fixed timestep 600 Hz (10 sub-steps per 60 fps frame) with an exact (continuous) wall-hit time inside each sub-step: zero tunnelling by construction, logged.
 // frames[k] = state at sim time k/60. node sim.js <out.js>  (env STEP deg, V0, SPD, NOTES, TAIL, PRE)
 const fs=require('fs');const OUT=process.argv[2]||'data.js';
-const FPS=60,SUB=10,DT=1/(FPS*SUB),CX=495,CY=1035,R=395,HT=9,BR=19,RE=R-HT-BR;
+const FPS=60,SUB=10,DT=1/(FPS*SUB),CX=495,CY=1035,R=395,HT=9,BR=+process.env.BR||19,RE=R-HT-BR;
 const STEP=(+process.env.STEP||146.0)*Math.PI/180,V0=+process.env.V0||520,SPD=+process.env.SPD||1.04,TAIL=+process.env.TAIL||5.2;
 const MEL=(process.env.MEL||'E4 D#4 E4 D#4 E4 B3 D4 C4 A3 C3 E3 A3 B3 E3 G#3 B3 C4 E3 E4 D#4 E4 D#4 E4 B3 D4 C4 A3 C3 E3 A3 B3 E3 C4 B3 A3').split(' ');
 const NN=+process.env.NOTES||MEL.length;
@@ -31,6 +31,6 @@ for(let f=1;f<FPS*90;f++){
 const res={CX,CY,R,HT,BR,RE,STEP:STEP*180/Math.PI,V0,SPD,MEL:MEL.slice(0,NN),hits,frames,endT,tunnel,maxOut,ffps:FPS,vfps:60};
 // video time map: real time, with a short ease into slow motion is not needed (no single decisive frame); the reveal starts at endT
 res.tmap=[];for(let k=0;k<frames.length-1;k++)res.tmap.push(+(k/FPS).toFixed(4));
-if(process.env.GAME)res.game=+process.env.GAME;if(process.env.KEY)res.key=process.env.KEY;if(process.env.ANSWER)res.answer=process.env.ANSWER;if(process.env.SONG)res.song=process.env.SONG;if(process.env.HOOK2)res.hook2=process.env.HOOK2;if(process.env.FOLLOWTEXT)res.followText=process.env.FOLLOWTEXT;if(process.env.SNOW)res.snow=+process.env.SNOW;
+if(process.env.GAME)res.game=+process.env.GAME;if(process.env.KEY)res.key=process.env.KEY;if(process.env.ANSWER)res.answer=process.env.ANSWER;if(process.env.SONG)res.song=process.env.SONG;if(process.env.HOOK2)res.hook2=process.env.HOOK2;if(process.env.FOLLOWTEXT)res.followText=process.env.FOLLOWTEXT;if(process.env.SNOW)res.snow=+process.env.SNOW;if(process.env.LW)res.lw=+process.env.LW;if(process.env.SIMPLE)res.simple=1;
 console.log('notes',hits.length,'endT',endT&&endT.toFixed(2),'first note',hits[0].t.toFixed(2),'last gap',(hits[NN-1].t-hits[NN-2].t).toFixed(3),'final speed',v.toFixed(0),'video',(res.tmap.length/60).toFixed(2),'reveal at',(endT/(res.tmap.length/60)*100).toFixed(1)+'%','tunnel',tunnel,'maxStep px',(v*DT).toFixed(2));
 fs.writeFileSync(OUT,'window.DATA='+JSON.stringify(res)+';\n');
