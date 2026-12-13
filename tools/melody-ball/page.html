@@ -44,6 +44,8 @@ function draw(tv){
   const nx=(h.x-CX),ny=(h.y-CY),dd=Math.hypot(nx,ny);txt('♪',h.y-ny/dd*70-30*ease(q),40,`hsl(${hueK(k)},95%,78%)`,(1-q)*ra,h.x-nx/dd*70,80)}
  // ball (fades out at the reveal)
  {const al=er<0?1:1-ease(er/.15);/* 19 Nov: gone fast at the reveal */if(al>0){const sq=since<.1?.12*Math.sin(Math.PI*since/.1):0;ball(bx,by,BR,hueNow,al,sq,last?last.x-CX:0,last?last.y-CY:1)}}
+ // 13 Dec: optional soft snowfall (D.snow = flake count). Each flake falls a whole number of screen heights per video, so the loop is seamless; faint, behind the panel, never on the ball path brightness.
+ if(D.snow){for(let i=0;i<D.snow;i++){const k=1+(i%2),y0=(i*104729.7)%H,x0=(i*7919.3)%W,sy=((y0+k*H*tv/DUR)%H),sx=x0+18*Math.sin(tv*.9+i),r=1.6+(i%4)*.7;x.save();x.globalAlpha=(.16+.16*((i*13)%5)/4)*HF;x.fillStyle='#e8f0ff';x.beginPath();x.arc(sx,sy,r,0,7);x.fill();x.restore()}}
  const vg=x.createRadialGradient(W/2,H*.5,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=vg;x.fillRect(0,0,W,H);
  // top panel
  x.save();x.fillStyle='rgba(8,8,30,.84)';x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;x.beginPath();x.roundRect(70,322,860,286,30);x.fill();x.stroke();x.restore();
