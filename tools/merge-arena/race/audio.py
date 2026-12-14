@@ -12,8 +12,12 @@ def V(s):
     if s<TM[0]:return -1.0
     i=int(np.searchsorted(TM,s-1e-9));return float(TV[min(i,len(TV)-1)])
 D=len(TM)/VF;ET=d['endT'];EV=V(ET);CX=d['CX'];m=Mix(D,d['seed'])
-MEL=('C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4 E4 F4 G4 '
-     'G4 A4 G4 F4 E4 C4 G4 A4 G4 F4 E4 C4 C4 G3 C4 C4 G3 C4').split()
+import os
+MELS={'frere':('C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4 E4 F4 G4 '
+     'G4 A4 G4 F4 E4 C4 G4 A4 G4 F4 E4 C4 C4 G3 C4 C4 G3 C4'),
+ # "Deck the Halls" (traditional Welsh, public domain), first line in C, own arrangement (G4 = 392 Hz max)
+ 'deck':'G4 F4 E4 D4 C4 D4 E4 C4 D4 E4 F4 D4 E4 D4 C4 B3 C4'}
+MEL=MELS[os.environ.get('MEL','frere')].split()
 ev=d['events'];merges=[e for e in ev if e['type']=='merge'];hits=[e for e in ev if e['type'] in('hit','wall')];drops=[e for e in ev if e['type']=='drop']
 hits.sort(key=lambda e:e['t'])
 k=0
