@@ -9,3 +9,10 @@ Result: seed 4011; out order YELLOW, BLUE (last champ), ORANGE, RED, PURPLE; GRE
 Caption: Game 4 🏁 BLUE won Game 3. Last one through the gate is OUT 👀 Pick a color before the trapdoor opens 👇 Follow for Game 5 #satisfying #physics #simulation #oddlysatisfying
 Title: Game 4 🏁 BLUE won Game 3. Pick a color! Who makes it to the end? 👇
 Slot: 17 Dec 17:00 Europe/London. Next C: Game 5 with LASTWIN=3 (GREEN) WINEX=3.
+Gate: 1080x1920 60 fps H.264 CRF 16 + AAC; -13.9 LUFS, TP -3.6 dBTP; 4k+ -48.9 LUFS (35 dB under); YAVG 37/36; spelling OK (pyspellchecker); safe zones OK. Final: media/marble-elim-04.
+Review v1 (one subagent): 7.0 (hook 7, polish 7, clarity 8, pacing 6, payoff 7), LOGIC PASS -> scheduled 17 Dec 17:00, Metricool 469042168 PENDING.
+Top 3 for C Game 5 (engine, tools/marble-elim/page.html + sim.js):
+  1. Own beat when last game's champ goes OUT: "Last game's champ is OUT 👑❌" + short slow-mo at the gate.
+  2. Pacing: speed up lift/paddles when 2-3 marbles are left; gap meter in the final duel ("PURPLE +0.3 s"); "Last one through the GATE" line repeats 10.5-13.5 s -> show a live line instead.
+  3. Clean ending: hide/stop the winner under the follow pill (two GREENs during the cross-fade), subtitle + follow text >= 34 px, confetti and crown inside panel/board, OUT label above the ramp.
+  Still open from Game 3: board scale-up.
