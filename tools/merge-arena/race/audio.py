@@ -16,8 +16,12 @@ import os
 MELS={'frere':('C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4 E4 F4 G4 '
      'G4 A4 G4 F4 E4 C4 G4 A4 G4 F4 E4 C4 C4 G3 C4 C4 G3 C4'),
  # "Deck the Halls" (traditional Welsh, public domain), first line in C, own arrangement (G4 = 392 Hz max)
- 'deck':'G4 F4 E4 D4 C4 D4 E4 C4 D4 E4 F4 D4 E4 D4 C4 B3 C4'}
+ 'deck':'G4 F4 E4 D4 C4 D4 E4 C4 D4 E4 F4 D4 E4 D4 C4 B3 C4',
+ # "Joy to the World" (Isaac Watts 1719 / Lowell Mason 1839, public domain), first three lines in F, own arrangement (F4 = 349 Hz max)
+ 'joy':'F4 E4 D4 C4 Bb3 A3 G3 F3 C4 D4 D4 E4 E4 F4 F4 F4 E4 D4 C4 C4 Bb3 A3'}
 MEL=MELS[os.environ.get('MEL','frere')].split()
+hz0=hz
+def hz(n):return hz0(n[0]+n[-1])*2**(({'b':-1,'#':1}.get(n[1],0) if len(n)>2 else 0)/12)
 ev=d['events'];merges=[e for e in ev if e['type']=='merge'];hits=[e for e in ev if e['type'] in('hit','wall')];drops=[e for e in ev if e['type']=='drop']
 hits.sort(key=lambda e:e['t'])
 k=0

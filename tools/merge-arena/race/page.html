@@ -81,7 +81,8 @@ function draw(tv){
    if(!st&&duel.length>=2)txt('TWO 64s! Who makes the 👑?'+(D.clock?CLK(TV):' 👀'),437,38*(1+.05*Math.sin(t*14)),'#ffd23f',al);
    else if(!st&&f64)txt(`${NAMES[first64.c]} hits 64! 👀 64 + 64 = 👑`+CLK(TV),437,38*(1+.12*Math.exp(-(t-first64.t)*6)),'#ffd23f',al);
    else if(!st&&chNow)txt(`${NAMES[chNow.c]} makes 32 too! 👀`+CLK(TV),437,38*(1+.12*Math.exp(-(t-chNow.t)*6)),col(chNow.c,72),al);
-   else txt(TV<4.2?'Same numbers merge · newest color takes it':D.clock?`64 + 64 = 👑 · clock ⏱ ${TV.toFixed(1)} s`:'64 + 64 = 👑 · first color to make it wins',437,TV<4.2?34:36,'#ffd23f',al*(TV<4.2?1:ease((TV-4.2)/.3)))}
+   else if(!st&&D.callout&&m===TOP-1&&lead>=0&&TV>=4.2)txt(`${NAMES[lead]} has 64 · ONE more 64 = 👑`+CLK(TV),437,38*(1+.04*Math.sin(t*6)),'#ffd23f',al);
+   else txt(TV<4.2?(D.sub?(TV<2.1?'Same numbers merge!':'The newest color takes it!'):'Same numbers merge · newest color takes it'):D.clock?`64 + 64 = 👑 · clock ⏱ ${TV.toFixed(1)} s`:'64 + 64 = 👑 · first color to make it wins',437,TV<4.2?(D.sub||34):36,'#ffd23f',al*(TV<4.2?1:ease((TV-4.2)/.3)),500,TV<4.2?840:800)}
   else{const s=1+.22*Math.exp(-E*5);txt(NAMES[WIN]+' TAKES THE 👑!',390,60*s,'#ffd23f',al);txt(E>=1.6?(D.clock?`👑 at ${EVT.toFixed(1)} s · did you guess it? 💬`:'Did your color win? 💬'):(D.king.lose!==WIN?`64 + 64 = 👑 · stolen from ${NAMES[D.king.lose]}!`:'64 + 64 = 👑'),446,38,'#fff',al*(E>=1.6?ease((E-1.6)/.35):1))}
   for(let i=0;i<4;i++){const cx0=175+i*217,isT=!st&&E<0&&tieTop.includes(i),isL=E<0?(LD===i||isT):i===WIN,pulse=!st&&f64&&i===first64.c?.5+.5*Math.sin(t*16):0;
    x.save();x.globalAlpha=al;if(isL||pulse){x.strokeStyle=`rgba(255,210,63,${isT?.6+.35*Math.sin(t*9):isL?.95:pulse})`;x.shadowColor='#ffd23f';x.shadowBlur=14;x.lineWidth=4;x.beginPath();x.roundRect(cx0-98,470,196,136,22);x.stroke()}x.restore();
@@ -89,7 +90,7 @@ function draw(tv){
    const hv=E>=0&&i===WIN?TOP:HO[i];txt(hv<0?'–':label(hv),588,hv>=TOP?58:56,'#fff',al,cx0,180)}}
  panelText(false,1-lf);panelText(true,lf);
  // FOLLOW CALL: small pill over the jar for the last FOLLOWS seconds, then the loop cuts back to frame 0
- {const FS=D.follows||2.0,fa=ease((tv-(DUR-FS))/.15)*(1-ease((tv-(DUR-.35))/.3));if(fa>0){const PY=1040;x.save();x.globalAlpha=.62*fa;x.fillStyle='#05030c';x.fillRect(XL,640,XR-XL,FL-640+14);x.restore();x.save();x.globalAlpha=fa;x.fillStyle='rgba(8,8,30,.88)';x.strokeStyle='rgba(255,210,63,.7)';x.lineWidth=3;x.beginPath();x.roundRect(CX-330,PY-58,660,92,46);x.fill();x.stroke();x.restore();txt(D.followText||'Follow → next one tomorrow',PY+6,50,'#ffd23f',fa,CX,600)}}
+ {const FS=D.follows||2.0,PF=D.pillfix?.62:.35,fa=ease((tv-(DUR-FS))/.15)*(1-ease((tv-(DUR-PF))/(D.pillfix?.26:.3)));if(fa>0){const PY=1040;x.save();x.globalAlpha=(D.pillfix?.45:.62)*fa;x.fillStyle='#05030c';x.fillRect(XL,640,XR-XL,FL-640+14);x.restore();x.save();x.globalAlpha=fa;x.fillStyle='rgba(8,8,30,.88)';x.strokeStyle='rgba(255,210,63,.7)';x.lineWidth=3;x.beginPath();x.roundRect(CX-330,PY-58,660,92,46);x.fill();x.stroke();x.restore();txt(D.followText||'Follow → next one tomorrow',PY+6,D.pillfix?56:50,'#ffd23f',fa,CX,600)}}
  return c.toDataURL('image/jpeg',0.93)}
 window.draw=draw;
 </script>
