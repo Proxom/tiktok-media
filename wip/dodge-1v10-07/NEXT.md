@@ -8,3 +8,6 @@ Rebuild: cd tools/dodge-ball && CY=1020 VR=650 LA2=.5 WP=.3 AR=8000 KG=20 VC=220
 check.js: PASS caught by #6 at 32.667 s, 13 dodges, 5 bumps, 7 close calls, min gap 0.41 px, tunnel 0, voices 7.
 Caption: 1 vs 10, Round 7 😬 The record is 32.8 s. Can it beat it again? Guess the seconds 👇 Follow for a new one every day #satisfying #physics #simulation #oddlysatisfying
 Title: 1 vs 10 Round 7 😬 Record 32.8 s. Guess the seconds 👇
+Gate (final): 1080x1920 60 fps H.264 CRF 16 + AAC, 38.13 s, YAVG 36.5 / 35.2, -13.9 LUFS, TP -2.3 dBTP (limiter not needed), 4k band -48.0 (34.1 dB below), spelling OK, safe zones clear (panel right edge on 930 px), loopfade 0.4 s. Catch at video 34.13 s (89.5 %).
+Review v1 (subagent): 7.8 (hook 7, polish 8, clarity 8, pacing 7, payoff 9), LOGIC PASS -> scheduled as is.
+NEXT F (Round 8; record still 32.8 s): 1) frame 0 shows the threat (10 faint spawn markers on the ring, or #1 in at ~0.3 s); 2) end subline ("just X s short" / "NEW RECORD") within 0.2 s of the catch (its fade uses sim time inside slow-mo: use video time), and keep end text until the cross-fade starts (no blank panel ~37.7 s); 3) shorter rules line "+1 chaser every 1.8 s ⚡" at a bigger size; 4) shorter tail after the catch (TAIL 2.6). SEP=2 makes 30 s+ runs too rare: keep SEP=1.2.
