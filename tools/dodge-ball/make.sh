@@ -17,4 +17,12 @@ g(){ echo "$J" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])";
 LN="loudnorm=I=-14:TP=-2.5:LRA=20:measured_I=$(g input_i):measured_TP=$(g input_tp):measured_LRA=$(g input_lra):measured_thresh=$(g input_thresh):offset=$(g target_offset):linear=true"
 ffmpeg -hide_banner -loglevel error -y -framerate 60 -i "$TMP/f/%04d.jpg" -i "$TMP/a.wav" -map 0:v -map 1:a -af "$PRE,$LN,aresample=48000" \
   -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -r 60 -c:a aac -b:a 192k -shortest -movflags +faststart "$OUT"
+# 17 Dec: true-peak limiter pass (R6 came out at -0.6 dBTP): if TP > -2 dBTP, limit at 192 kHz (peak -6 dBFS), re-gain to -14 LUFS, video copied
+TPV=$(ffmpeg -hide_banner -nostats -i "$OUT" -af ebur128=peak=true -f null - 2>&1 | grep -A20 Summary | grep -m1 "Peak:" | awk '{print $2}')
+if python3 -c "import sys;sys.exit(0 if float('$TPV')>-2 else 1)"; then
+  LIM="aresample=192000,alimiter=limit=0.5:attack=1:release=60:level=false,aresample=48000"
+  IL=$(ffmpeg -hide_banner -nostats -i "$OUT" -af "$LIM,ebur128" -f null - 2>&1 | grep -A6 Summary | grep -m1 " I:" | awk '{print $2}')
+  G=$(python3 -c "print(round(-14-($IL),2))"); echo "limiter: TP was $TPV dBTP, limited I $IL, gain $G dB"
+  ffmpeg -hide_banner -loglevel error -y -i "$OUT" -map 0:v -map 0:a -c:v copy -af "$LIM,volume=${G}dB" -c:a aac -b:a 192k -movflags +faststart "$OUT.lim.mp4" && mv "$OUT.lim.mp4" "$OUT"
+fi
 ffmpeg -hide_banner -nostats -i "$OUT" -af ebur128=peak=true -f null - 2>&1 | grep -E "^\s+(I:|Peak:)" | tr -s ' ' | tr '\n' ' '; echo

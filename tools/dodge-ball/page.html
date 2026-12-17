@@ -62,8 +62,9 @@ function draw(tv){
  if(!caught){txt(PB?`1 vs 10 · ROUND ${D.round||2} 😬`:'1 vs 10 😬 How long does it last?',386,54*(1+.18*Math.exp(-tv*7)),'#fff',1);
   if(tv<3.6)txt(PB?`Record: ${PB.toFixed(1)} s. Will it beat it? 👇`:'Guess how many seconds it survives 👇',440,36,'#ffd23f',tv<3.2?1:1-(tv-3.2)/.4);
   else if(rec>=0)txt(`NEW RECORD! Past ${PB.toFixed(1)} s 🏆`,442,(rec<1.1?46:38)*(1+.45*Math.exp(-rec*6)),'#ffd23f',1,CX,820);
+  else if(PB&&t>=PB-6){const lf=PB-t,pp=1+.12*Math.exp(-((lf%1+1)%1)*7);/* 17 Dec: record countdown in the last 6 s before the record (pacing fix from the R6 review) */txt(`${lf.toFixed(1)} s to the record 👀`,442,44*pp,'#ffd23f',ease((t-(PB-6))/.3),CX,820)}
   else{const pc=Math.round(100*(1+D.cgrow*t)*D.vc0/D.vr);txt(ne<NC?`A new chaser every ${D.ENT} s · Chasers speed up ⚡`:`ALL 10 IN! Chaser speed ${pc}% of yours`,440,40,'#ffd23f',ease((tv-3.6)/.3))}}
- else{const s=1+.22*Math.exp(-er*5);txt(`CAUGHT by #${D.catcher+1} 😵`,392,62*s,RED(70),1);txt(PB?(ET>PB?`${ET.toFixed(1)} s · NEW RECORD 🏆 (was ${PB.toFixed(1)} s)`:`${ET.toFixed(1)} s · The record stays ${PB.toFixed(1)} s 💬`):`It lasted ${ET.toFixed(1)} s · Did you guess it? 💬`,448,42,'#fff',ease((er-.1)/.25))}
+ else{const s=1+.22*Math.exp(-er*5);txt(`CAUGHT by #${D.catcher+1} 😵`,392,62*s,RED(70),1);txt(PB?(ET>PB?`${ET.toFixed(1)} s · NEW RECORD 🏆 (was ${PB.toFixed(1)} s)`:PB-ET<2.5?`${ET.toFixed(1)} s · just ${(PB-ET).toFixed(1)} s short 😱`:`${ET.toFixed(1)} s · The record stays ${PB.toFixed(1)} s 💬`):`It lasted ${ET.toFixed(1)} s · Did you guess it? 💬`,448,42,'#fff',ease((er-.1)/.25))}
  // counters row
  const ry=548,PF=ease((tv-(D.tmap.length/(D.vfps||60)-1.4))/.15),RA=1-PF;/* 19 Nov: counter row + speed bar fade out under the follow pill */x.save();x.textAlign='center';
  txt(`⏱ ${tm.toFixed(1)} s`,ry,caught?58:52,caught||(PB&&tm>=PB)?'#ffd23f':'#fff',RA,270,330);
