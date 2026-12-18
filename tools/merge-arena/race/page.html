@@ -9,6 +9,8 @@ const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=v=>{v=cl(v);return v*v*(3-2
 const col=(i,l=58)=>`hsl(${HUES[i]},${SAT[i]}%,${i===2?Math.min(l+4,92):l}%)`;
 const rad=k=>D.R0*Math.pow(D.RF,k),GROW=D.GROW||.15;
 const rAt=(k,born,t,merged)=>merged&&t-born<GROW?rad(k-1)+(rad(k)-rad(k-1))*cl((t-born)/GROW):rad(k);
+// KFIX (Game 8 review): the win banner / panel 👑 start on the first frame the merged king is actually drawn (not one frame early)
+const KF0=D.frames.findIndex(F=>F.some(q=>q[0]===D.king.id)),ETD=D.kfix&&KF0>=0?Math.max(ET,KF0/D.fps):ET;
 const label=k=>k>=TOP?'👑':String(2**(k+1));
 const H0=(()=>{const h=[-1,-1,-1,-1];for(const q of D.frames[Math.min(D.frames.length-1,Math.floor(D.tmap[0]*D.fps))])h[q[1]]=Math.max(h[q[1]],q[2]);return h})(),merges=D.events.filter(e=>e.type==='merge'),CH=(()=>{const out=[],got=new Set();for(const e of D.events.filter(e=>e.type==='merge')){if(e.k===D.TOP-2&&!got.has(e.c)){if(got.size>0)out.push(e);got.add(e.c)}}return out})(),drops=D.events.filter(e=>e.type==='drop'),mergedIds=new Set(merges.map(e=>e.id));
 function countAt(arr,t){let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m].t<=t)lo=m+1;else hi=m}return lo}
@@ -27,8 +29,8 @@ function ball(bx,by,r,ci,k,al,flash,kingGlow,id,t){const FC=D.faces&&id!=null&&D
  if(k>=TOP){x.strokeStyle='#ffd23f';x.lineWidth=Math.max(5,r*.09);x.shadowColor='#ffd23f';x.shadowBlur=24;x.beginPath();x.arc(0,0,r-x.lineWidth/2,0,7);x.stroke();x.shadowBlur=0}
  if(flash>0){x.fillStyle=`rgba(255,255,255,${.45*flash})`;x.beginPath();x.arc(0,0,r,0,7);x.fill()}
  x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(-r*.38,-r*.44,r*.24,r*.13,-.6,0,7);x.fill();
- const L=label(k),NY=FC?r*.36:0;if(k>=TOP){x.font=(r*(FC?.62:1.05))+'px "Noto Color Emoji"';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(L,0,FC?-r*.62:r*.06)}
- else{const fs=r*(FC?(L.length>=2?.52:.62):(L.length>=2?.82:1.0));x.font='900 '+fs+'px "DejaVu Sans",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle='rgba(20,8,30,.75)';x.strokeText(L,0,NY+fs*.05);x.fillStyle='#fff';x.fillText(L,0,NY+fs*.05)}
+ const L=label(k),NY=FC?(D.numbig&&k<=1?r*.40:r*.36):0;if(k>=TOP){x.font=(r*(FC?.62:1.05))+'px "Noto Color Emoji"';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(L,0,FC?-r*.62:r*.06)}
+ else{const big=D.numbig&&FC&&k<=1,fs=big?r*.74:r*(FC?(L.length>=2?.52:.62):(L.length>=2?.82:1.0));x.font='900 '+fs+'px "DejaVu Sans",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle='rgba(20,8,30,.75)';x.strokeText(L,0,NY+fs*.05);x.fillStyle='#fff';x.fillText(L,0,NY+fs*.05)}
  x.restore();
  if(FC){const F=D.faces,o=F.off[id]*F.step/D.fps;Faces.draw(x,{ch:[F.ch[id]],blink:[F.blink[id]],step:F.step},0,t-o,bx,by,r,{lid:col(ci,36),ey:k>=TOP?-.02:-.2,ffps:D.fps,alpha:al})}}
 function seg(x0,y0,x1,y1,w,cs,blur){x.save();x.lineCap='round';x.lineWidth=w;x.strokeStyle=cs;x.shadowColor=cs;x.shadowBlur=blur;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.restore()}
@@ -36,7 +38,7 @@ function draw(tv){
  const VF=D.vfps||60,t=D.tmap[Math.min(D.tmap.length-1,Math.max(0,Math.round(tv*VF)))],ff=Math.min(D.frames.length-1,Math.max(0,t*D.fps)),f0=Math.floor(ff),f1=Math.min(D.frames.length-1,f0+1),u=ff-f0;
  const F0=D.frames[f0],F1=new Map(D.frames[f1].map(q=>[q[0],q]));const DUR=D.tmap.length/VF;
  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.shadowBlur=0;x.drawImage(bg,0,0);
- const EVT=D.tmap.findIndex(v=>v>=ET)/VF,er=t>=ET?Math.max(t-ET,tv-EVT):-1;
+ const EVT=D.tmap.findIndex(v=>v>=ETD)/VF,er=t>=ETD?Math.max(t-ETD,tv-EVT):-1;
  // loop: the jar empties in the last 0.35 s so the last frame matches the empty jar of frame 0
  const outA=1-ease((tv-(DUR-.35))/.3);
  // slow camera push-in on the jar while the two 64s close in (sim time ET-S0..ET), held through the king, back to 1.0 well before the loop seam
@@ -81,6 +83,7 @@ function draw(tv){
    if(!st&&duel.length>=2)txt('TWO 64s! Who makes the 👑?'+(D.clock?CLK(TV):' 👀'),437,38*(1+.05*Math.sin(t*14)),'#ffd23f',al);
    else if(!st&&f64)txt(`${NAMES[first64.c]} hits 64! 👀 64 + 64 = 👑`+CLK(TV),437,38*(1+.12*Math.exp(-(t-first64.t)*6)),'#ffd23f',al);
    else if(!st&&chNow)txt(`${NAMES[chNow.c]} makes 32 too! 👀`+CLK(TV),437,38*(1+.12*Math.exp(-(t-chNow.t)*6)),col(chNow.c,72),al);
+   else if(D.stakes&&TV<4.5){const L3=['Same numbers merge!','Newest color takes it!','First 64 + 64 wins 👑'];txt(L3[Math.min(2,Math.floor(TV/1.5))]+(D.clock?` · ⏱ ${TV.toFixed(1)} s`:''),437,D.sub||40,'#ffd23f',al,500,840)}
    else if(!st&&D.callout&&m===TOP-1&&lead>=0&&TV>=4.2)txt(`${NAMES[lead]} has 64 · ONE more 64 = 👑`+CLK(TV),437,38*(1+.04*Math.sin(t*6)),'#ffd23f',al);
    else txt(TV<4.2?(D.sub?(TV<2.1?'Same numbers merge!':'The newest color takes it!'):'Same numbers merge · newest color takes it'):D.clock?`64 + 64 = 👑 · clock ⏱ ${TV.toFixed(1)} s`:'64 + 64 = 👑 · first color to make it wins',437,TV<4.2?(D.sub||34):36,'#ffd23f',al*(TV<4.2?1:ease((TV-4.2)/.3)),500,TV<4.2?840:800)}
   else{const s=1+.22*Math.exp(-E*5);txt(NAMES[WIN]+' TAKES THE 👑!',390,60*s,'#ffd23f',al);txt(E>=1.6?(D.clock?`👑 at ${EVT.toFixed(1)} s · did you guess it? 💬`:'Did your color win? 💬'):(D.king.lose!==WIN?`64 + 64 = 👑 · stolen from ${NAMES[D.king.lose]}!`:'64 + 64 = 👑'),446,38,'#fff',al*(E>=1.6?ease((E-1.6)/.35):1))}

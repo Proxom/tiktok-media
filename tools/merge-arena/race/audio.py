@@ -11,13 +11,19 @@ TM=np.array(d['tmap']);VF=d.get('vfps',60);TV=np.arange(len(TM))/VF
 def V(s):
     if s<TM[0]:return -1.0
     i=int(np.searchsorted(TM,s-1e-9));return float(TV[min(i,len(TV)-1)])
-D=len(TM)/VF;ET=d['endT'];EV=V(ET);CX=d['CX'];m=Mix(D,d['seed'])
+D=len(TM)/VF;ET=d['endT']
+if d.get('kfix'):# KFIX: king sound on the first frame the merged king is drawn (same as the picture)
+    KF0=next((i for i,F in enumerate(d['frames']) if any(q[0]==d['king']['id'] for q in F)),-1)
+    if KF0>=0:ET=max(ET,KF0/d['fps'])
+EV=V(ET);CX=d['CX'];m=Mix(D,d['seed'])
 import os
 MELS={'frere':('C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4 E4 F4 G4 '
      'G4 A4 G4 F4 E4 C4 G4 A4 G4 F4 E4 C4 C4 G3 C4 C4 G3 C4'),
  # "Deck the Halls" (traditional Welsh, public domain), first line in C, own arrangement (G4 = 392 Hz max)
  'deck':'G4 F4 E4 D4 C4 D4 E4 C4 D4 E4 F4 D4 E4 D4 C4 B3 C4',
  # "Joy to the World" (Isaac Watts 1719 / Lowell Mason 1839, public domain), first three lines in F, own arrangement (F4 = 349 Hz max)
+ # "We Wish You a Merry Christmas" (traditional English, public domain), first two lines in D, own arrangement (G4 = 392 Hz max)
+ 'wish':'A3 D4 D4 E4 D4 C#4 B3 B3 B3 E4 E4 F#4 E4 D4 C#4 A3 A3 F#4 F#4 G4 F#4 E4 D4 B3 A3 A3 B3 E4 C#4 D4',
  'joy':'F4 E4 D4 C4 Bb3 A3 G3 F3 C4 D4 D4 E4 E4 F4 F4 F4 E4 D4 C4 C4 Bb3 A3'}
 MEL=MELS[os.environ.get('MEL','frere')].split()
 hz0=hz
@@ -26,7 +32,7 @@ ev=d['events'];merges=[e for e in ev if e['type']=='merge'];hits=[e for e in ev 
 hits.sort(key=lambda e:e['t'])
 k=0
 for e in merges:
-    if e['t']>=ET-1e-9 or e['t']<TM[0]:continue
+    if e['t']>=d['endT']-1e-9 or e['t']<TM[0]:continue
     f=hz(MEL[k%len(MEL)]);k+=1;pan=(e['x']-CX)/520;w=1+.12*e['k']
     m.add(V(e['t']),m.marimba(f,.17*w,.8),pan);m.add(V(e['t']),m.wood(f/2,.05*w),pan)
 lastp=-9

@@ -48,6 +48,8 @@ for(let i=0;i<N;i++){if(first[i]<0)continue;const a=pl.ch[i],n=a.length/7,k0=Mat
    for(let k=k0;k<=k1;k++){const tt=k/sfps-KT-dl;if(tt<0)continue;const v=Math.min(1,tt/.35)*(hap?.85:.75);
     a[7*k]=+(a[7*k]*(1-v)).toFixed(2);a[7*k+2]=+(a[7*k+2]*(1-v)).toFixed(2);if(hap)a[7*k+3]=Math.max(a[7*k+3],+v.toFixed(2));else a[7*k+4]=Math.max(a[7*k+4],+v.toFixed(2))}}}
  ch[i]=a.slice(7*k0,7*(k1+1));off[i]=k0;const t0=k0/sfps,t1=(k1+1)/sfps;blink[i]=pl.blink[i].filter(b=>b>=t0&&b<t1).map(b=>+(b-t0).toFixed(3))}
+// KHAPPY (Game 8 review): the king is happy from its first frame (no slow ramp): J up within 0.08 s, scared/hit/angry/sad cleared
+if(D.khappy&&ch[D.king.id]){const a=ch[D.king.id],k0=off[D.king.id];for(let k=0;k<a.length/7;k++){const tt=(k+k0)/sfps-KT;if(tt<0)continue;const v=Math.min(1,tt/.08);a[7*k+3]=Math.max(a[7*k+3],v);for(const j of [0,1,2,4])a[7*k+j]=+(a[7*k+j]*(1-v)).toFixed(2)}}
 D.faces={fps:sfps,step,ch,blink,off,voices:pl.voices,perId:1};
 fs.writeFileSync(P,'window.DATA='+JSON.stringify(D)+';\n');
 const kinds={};pl.voices.forEach(v=>kinds[v.kind]=(kinds[v.kind]||0)+1);
