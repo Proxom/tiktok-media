@@ -8,7 +8,7 @@
 // Fixed timestep 600 Hz (10 sub-steps per 60 fps frame) + swept (continuous) pair check every sub-step (pass-through counted as tunnel, must be 0);
 // the eat moment is the first sub-step where d - r <= RH (logged with the overlap, must be < 3 px).
 // frames[k] = state at sim time (k+1)/60: per ball x,y,st (1 = alive, 0 = eaten). Eaten balls keep spiralling in for the renderer.
-// node sim.js <out.js> [seed]  env: N R RB RH0 RH1 TG GM0 GK S V0 MINT MAXT DUELMIN FIRSTMIN GAPMIN TAIL WINEX
+// node sim.js <out.js> [seed]  env: FIRSTMAX (first eat before, s) N R RB RH0 RH1 TG GM0 GK S V0 MINT MAXT DUELMIN FIRSTMIN GAPMIN TAIL WINEX
 const fs=require('fs');const OUT=process.argv[2]||'data.js',SEED=+process.argv[3]||1;
 const E_=(k,d)=>process.env[k]!==undefined?+process.env[k]:d;
 const FPS=60,SUB=10,DT=1/(FPS*SUB),N=E_('N',5),CX=E_('CX',495),CY=E_('CY',1030),R=E_('R',400),HT=9,RB=E_('RB',26),RH0=E_('RH0',34),RH1=E_('RH1',330),TG=E_('TG',30);
@@ -51,7 +51,7 @@ const MINT=E_('MINT',21),MAXT=E_('MAXT',25),DUELMIN=E_('DUELMIN',3),FIRSTMIN=E_(
 for(let s=SEED;s<SEED+4000;s++){const r=run(s);if(r.fail){log.push(s+':'+r.fail);continue}
  const et=r.events.filter(e=>e.type==='eat').map(e=>e.t),gaps=et.slice(1).map((v,i)=>v-et[i]),duel=gaps[gaps.length-1];
  log.push(`${s}: end ${r.endT.toFixed(1)} eats ${et.map(v=>v.toFixed(1)).join(',')} win ${r.win}`);
- if(r.endT>MINT&&r.endT<MAXT&&et[0]>FIRSTMIN&&duel>DUELMIN&&Math.min(...gaps)>GAPMIN&&Math.max(...gaps)<E_('GAPMAX',7)&&r.tunnel===0&&r.maxPen<1&&r.maxEatOv<3&&r.maxStep<.3&&WINEX.indexOf(r.win)<0){res=r;break}}
+ if(r.endT>MINT&&r.endT<MAXT&&et[0]>FIRSTMIN&&et[0]<E_("FIRSTMAX",99)&&duel>DUELMIN&&Math.min(...gaps)>GAPMIN&&Math.max(...gaps)<E_('GAPMAX',7)&&r.tunnel===0&&r.maxPen<1&&r.maxEatOv<3&&r.maxStep<.3&&WINEX.indexOf(r.win)<0){res=r;break}}
 if(!res){console.log(log.slice(-25).join('\n'));process.exit(1)}
 const ea=res.events.filter(e=>e.type==='eat');
 console.log('seed',res.seed,'winner',res.win,'end',res.endT.toFixed(2),'eats',ea.map(e=>e.b+'@'+e.t.toFixed(1)).join(' '),'bumps',res.events.filter(e=>e.type==='bump').length,'walls',res.events.filter(e=>e.type==='wall').length,'maxPen',res.maxPen.toFixed(2),'maxStep/r',res.maxStep.toFixed(3),'eatOv',res.maxEatOv.toFixed(2),'tunnel',res.tunnel,'tried',log.length);
