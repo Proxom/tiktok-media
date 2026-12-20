@@ -67,19 +67,21 @@ function run(seed,ccd){
  // leader = the color holding the biggest number (unique); count lead changes up to the king
  let leader=-1,changes=0;const kf=Math.round(king.t*FPS);for(let f=0;f<=Math.min(kf,frames.length-1);f++){const hold=[-1,-1,-1,-1];for(const q of frames[f])hold[q[1]]=Math.max(hold[q[1]],q[2]);const m=Math.max(...hold),ls=hold.map((v,i)=>v===m?i:-1).filter(i=>i>=0);if(m>=2&&ls.length===1&&ls[0]!==leader){if(leader>=0)changes++;leader=ls[0]}}
  const second=king.lose!==king.c?TOP-1:0;
- return{frames,events,king,endT:king.t,win:king.c,best,second,changes,seed,drops:nd,XL,XR,CX,FL,JT,DY,AMP,P,ph,R0,RF,TOP,fps:FPS,tunnel,maxPen,maxStep,penAt,GROW};
+ // IDLE (Game 9): longest stretch with two 64s (TOP-1) in the jar before the king, in sim seconds
+ let idle=0,run_=0;for(let f=0;f<=Math.min(kf,frames.length-1);f++){let n=0;for(const q of frames[f])if(q[2]===TOP-1)n++;if(n>=2){run_++;idle=Math.max(idle,run_)}else run_=0}idle/=FPS;
+ return{idle,frames,events,king,endT:king.t,win:king.c,best,second,changes,seed,drops:nd,XL,XR,CX,FL,JT,DY,AMP,P,ph,R0,RF,TOP,fps:FPS,tunnel,maxPen,maxStep,penAt,GROW};
 }
 const MIN=+process.env.MINT||21,MAX=+process.env.MAXT||27;let res=null,log=[];
 const NS=+process.env.NS||600;for(let s=SEED;s<SEED+NS;s++){const r=run(s,0);if(r.fail){log.push(s+':'+r.fail+(r.t?r.t.toFixed(1):''));continue}
- log.push(s+':king'+r.endT.toFixed(1)+' win'+r.win+' lose'+r.king.lose+' ch'+r.changes+' step'+r.maxStep.toFixed(2));
- const ok=r.endT>MIN&&r.endT<MAX&&r.changes>=(+process.env.LEADMIN||2)&&r.second>=TOP-(+process.env.CLOSE||1)&&r.maxStep<.25&&(process.env.WINEX||'').split(',').indexOf(String(r.win))<0;
+ log.push(s+':king'+r.endT.toFixed(1)+' win'+r.win+' lose'+r.king.lose+' ch'+r.changes+' step'+r.maxStep.toFixed(2)+' idle'+r.idle.toFixed(1));
+ const ok=r.endT>MIN&&r.endT<MAX&&r.changes>=(+process.env.LEADMIN||2)&&r.second>=TOP-(+process.env.CLOSE||1)&&r.maxStep<.25&&(process.env.WINEX||'').split(',').indexOf(String(r.win))<0&&r.idle<(+process.env.IDLE||99);
  if(ok){const r2=run(s,1);if(r2.tunnel===0&&r2.maxPen<4){res=r2;break}log.push(s+':ccd tunnel '+r2.tunnel+' pen '+r2.maxPen.toFixed(1)+' at '+JSON.stringify(r2.penAt))}}
 if(!res){console.log(log.slice(-40).join('\n'));process.exit(1)}
 console.log('seed',res.seed,'winner',res.win,'best',res.best.join('/'),'second',res.second,'leadChanges',res.changes,'king at',res.endT.toFixed(2),'drops',res.drops,
- 'merges',res.events.filter(e=>e.type==='merge').length,'maxPen',res.maxPen.toFixed(2),'maxStep/r',res.maxStep.toFixed(3),'tunnel',res.tunnel,'tried',log.length);
+ 'merges',res.events.filter(e=>e.type==='merge').length,'maxPen',res.maxPen.toFixed(2),'maxStep/r',res.maxStep.toFixed(3),'tunnel',res.tunnel,'idle',res.idle.toFixed(2),'tried',log.length);
 {const SP=+process.env.SLOW||.35,s0=res.endT-(+process.env.S0||.8),s1=res.endT+(+process.env.S1||.35),TAIL=+process.env.TAIL||4.2,end=Math.min((res.frames.length-1)/60,res.endT+TAIL);
  const FF=+process.env.FF||1,FF0=+process.env.FF0||6,FF1=+process.env.FF1||17; // FF: fast-forward playback of the long middle (review 11 Nov)
  const VF=60;res.vfps=VF;const PRE=+process.env.PRE||0;res.pre=PRE;const tm=[];let ts=PRE,sp=1;while(ts<end){tm.push(+ts.toFixed(4));const tg=(ts>=s0&&ts<s1)?SP:(ts>=FF0&&ts<FF1)?FF:1;sp+=(tg-sp)*Math.min(1,(1/VF)/.12);ts+=sp/VF}
  res.tmap=tm;console.log('video frames',tm.length,'video dur',(tm.length/VF).toFixed(2),'king at video t',(tm.findIndex(v=>v>=res.endT)/VF).toFixed(2),'=',(100*tm.findIndex(v=>v>=res.endT)/tm.length).toFixed(1)+'%')}
-res.game=+process.env.GAME||1;if(process.env.FOLLOWTEXT)res.followText=process.env.FOLLOWTEXT;if(process.env.CLOCK)res.clock=1;if(process.env.ZOOM)res.zoom=+process.env.ZOOM;if(process.env.ZS)res.zs=+process.env.ZS;if(process.env.ZY)res.zy=+process.env.ZY;if(process.env.SUB)res.sub=+process.env.SUB;if(process.env.CALLOUT)res.callout=1;if(process.env.PILLFIX)res.pillfix=1;for(const k of ['KFIX','STAKES','NUMBIG','KHAPPY'])if(process.env[k])res[k.toLowerCase()]=+process.env[k];
+res.game=+process.env.GAME||1;if(process.env.FOLLOWTEXT)res.followText=process.env.FOLLOWTEXT;if(process.env.CLOCK)res.clock=1;if(process.env.ZOOM)res.zoom=+process.env.ZOOM;if(process.env.ZS)res.zs=+process.env.ZS;if(process.env.ZY)res.zy=+process.env.ZY;if(process.env.SUB)res.sub=+process.env.SUB;if(process.env.CALLOUT)res.callout=1;if(process.env.PILLFIX)res.pillfix=1;for(const k of ['KFIX','STAKES','NUMBIG','KHAPPY','PILLY'])if(process.env[k])res[k.toLowerCase()]=+process.env[k];
 fs.writeFileSync(OUT,'window.DATA='+JSON.stringify(res)+';\n');
