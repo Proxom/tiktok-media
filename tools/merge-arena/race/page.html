@@ -61,13 +61,18 @@ function draw(tv){
  // loop seam: the balls of frame 0 fade in over the empty jar in the last 0.35 s
  {const t0=D.tmap[0],L=ease((tv-(DUR-.35))/.3);if(L>0){const g0=Math.min(D.frames.length-1,Math.floor(t0*D.fps)),h0=Math.min(D.frames.length-1,g0+1),u0=t0*D.fps-g0,G1=new Map(D.frames[h0].map(q=>[q[0],q]));
   for(const a of D.frames[g0]){const b=G1.get(a[0])||a;ball(a[3]+(b[3]-a[3])*u0,a[4]+(b[4]-a[4])*u0,rAt(a[2],a[5],t0,mergedIds.has(a[0])),a[1],a[2],L,0,0,a[0],t0)}}}
+ if(D.callout>=2&&er<0&&tv>=4.2){const n64=F0.filter(a=>a[2]===TOP-1).length;if(n64===1){for(const a of F0){if(a[2]!==TOP-2)continue;const b=F1.get(a[0])||a,bx=a[3]+(b[3]-a[3])*u,by=a[4]+(b[4]-a[4])*u,r=rad(a[2]);
+   x.save();x.globalAlpha=(.45+.35*Math.sin(t*9))*outA;x.strokeStyle='#ffd23f';x.shadowColor='#ffd23f';x.shadowBlur=14;x.lineWidth=4;x.setLineDash([14,10]);x.lineDashOffset=-t*60;x.beginPath();x.arc(bx,by,r+9,0,7);x.stroke();x.restore()}}}
  // merge rings: a ring in the NEW owner's color (a takeover from another color gets a thicker ring)
  for(let k=countAt(merges,t)-1;k>=0&&t-merges[k].t<.4;k--){const e=merges[k],p=(t-e.t)/.4,q=F0.find(a=>a[0]===e.id),ex=q?q[3]:e.x,ey=q?q[4]:e.y,r=rad(e.k);
   x.save();x.globalAlpha=(1-p)*outA;x.strokeStyle=col(e.c,72);x.shadowColor=col(e.c,70);x.shadowBlur=16;x.lineWidth=(e.from!==e.c?9:5)*(1-p)+1;x.beginPath();x.arc(ex,ey,r*(1+.7*ease(p)),0,7);x.stroke();x.restore()}
+ if(D.conf){// confetti from the king
+ if(er>=0&&er<2.4&&kb){x.save();x.beginPath();x.rect(XL,640,XR-XL,FL-634);x.clip();for(let i=0;i<80;i++){const an=i*2.39996,sp=380+420*((i*53)%17)/16,R1=D.conf?kb[2]*1.05:0,px=kb[0]+Math.cos(an)*(R1+sp*er),py=kb[1]+Math.sin(an)*(R1+sp*er)*.8+600*er*er;
+   x.globalAlpha=Math.max(0,1-er/2.4)*outA;x.fillStyle=i%3===0?'#fff':i%3===1?'#ffd23f':col(WIN,64);x.save();x.translate(px,py);x.rotate(i+er*6);x.fillRect(-7,-4,14,8);x.restore()}x.restore()}}
  if(kb){const kg=er>=0?.6+.4*Math.sin(er*6):0,s=er>=0?1+.12*Math.exp(-er*3)*Math.sin(er*14):1;ball(kb[0],kb[1],kb[2]*s,WIN,TOP,outA,er>=0&&er<.25?1-er/.25:0,kg*outA,king.id,t)}
- // confetti from the king
- if(er>=0&&er<2.4&&kb){x.save();x.beginPath();x.rect(XL,640,XR-XL,FL-634);x.clip();for(let i=0;i<80;i++){const an=i*2.39996,sp=380+420*((i*53)%17)/16,px=kb[0]+Math.cos(an)*sp*er,py=kb[1]+Math.sin(an)*sp*er*.8+600*er*er;
-   x.globalAlpha=Math.max(0,1-er/2.4)*outA;x.fillStyle=i%3===0?'#fff':i%3===1?'#ffd23f':col(WIN,64);x.save();x.translate(px,py);x.rotate(i+er*6);x.fillRect(-7,-4,14,8);x.restore()}x.restore()}
+ if(!D.conf){// confetti from the king
+ if(er>=0&&er<2.4&&kb){x.save();x.beginPath();x.rect(XL,640,XR-XL,FL-634);x.clip();for(let i=0;i<80;i++){const an=i*2.39996,sp=380+420*((i*53)%17)/16,R1=D.conf?kb[2]*1.05:0,px=kb[0]+Math.cos(an)*(R1+sp*er),py=kb[1]+Math.sin(an)*(R1+sp*er)*.8+600*er*er;
+   x.globalAlpha=Math.max(0,1-er/2.4)*outA;x.fillStyle=i%3===0?'#fff':i%3===1?'#ffd23f':col(WIN,64);x.save();x.translate(px,py);x.rotate(i+er*6);x.fillRect(-7,-4,14,8);x.restore()}x.restore()}}
  x.restore();
  if(er>=0&&er<.25){x.fillStyle=`rgba(255,240,200,${.06*(1-er/.25)})`;x.fillRect(0,0,W,H)}
  const vg=x.createRadialGradient(W/2,H*.5,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=vg;x.fillRect(0,0,W,H);
@@ -84,16 +89,20 @@ function draw(tv){
    else if(!st&&f64)txt(`${NAMES[first64.c]} hits 64! 👀 64 + 64 = 👑`+CLK(TV),437,38*(1+.12*Math.exp(-(t-first64.t)*6)),'#ffd23f',al);
    else if(!st&&chNow)txt(`${NAMES[chNow.c]} makes 32 too! 👀`+CLK(TV),437,38*(1+.12*Math.exp(-(t-chNow.t)*6)),col(chNow.c,72),al);
    else if(D.stakes&&TV<(D.stakes>=2?4.8:4.5)){const L3=D.stakes>=2?['Who steals the 👑?','Same numbers merge!','Newest color takes it!','First 64 + 64 wins 👑']:['Same numbers merge!','Newest color takes it!','First 64 + 64 wins 👑'],LD3=D.stakes>=2?1.2:1.5;txt(L3[Math.min(L3.length-1,Math.floor(TV/LD3))]+(D.clock?` · ⏱ ${TV.toFixed(1)} s`:''),437,D.sub||40,'#ffd23f',al,500,840)}
+   else if(!st&&D.callout>=2&&m===TOP-1&&lead>=0&&TV>=4.2){const r32=[0,1,2,3].filter(i=>i!==lead&&hold[i]===TOP-2),ph2=Math.floor(TV/1.6)%2;
+    txt(ph2===0||!r32.length?`${NAMES[lead]} has 64 · next 64 steals it!`+CLK(TV):`${r32.map(i=>NAMES[i]).join(' + ')} ${r32.length>1?'have':'has'} 32 👀`+CLK(TV),437,38*(1+.05*Math.sin(t*8)),ph2===0||!r32.length?'#ffd23f':col(r32[0],72),al,500,840)}
    else if(!st&&D.callout&&m===TOP-1&&lead>=0&&TV>=4.2)txt(`${NAMES[lead]} has 64 · ONE more 64 = 👑`+CLK(TV),437,38*(1+.04*Math.sin(t*6)),'#ffd23f',al);
    else txt(TV<4.2?(D.sub?(TV<2.1?'Same numbers merge!':'The newest color takes it!'):'Same numbers merge · newest color takes it'):D.clock?`64 + 64 = 👑 · clock ⏱ ${TV.toFixed(1)} s`:'64 + 64 = 👑 · first color to make it wins',437,TV<4.2?(D.sub||34):36,'#ffd23f',al*(TV<4.2?1:ease((TV-4.2)/.3)),500,TV<4.2?840:800)}
   else{const s=1+.22*Math.exp(-E*5);txt(NAMES[WIN]+' TAKES THE 👑!',390,60*s,'#ffd23f',al);txt(E>=1.6?(D.clock?`👑 at ${EVT.toFixed(1)} s · did you guess it? 💬`:'Did your color win? 💬'):(D.king.lose!==WIN?`64 + 64 = 👑 · stolen from ${NAMES[D.king.lose]}!`:'64 + 64 = 👑'),446,38,'#fff',al*(E>=1.6?ease((E-1.6)/.35):1))}
-  for(let i=0;i<4;i++){const cx0=175+i*217,isT=!st&&E<0&&tieTop.includes(i),isL=E<0?(LD===i||isT):i===WIN,pulse=!st&&f64&&i===first64.c?.5+.5*Math.sin(t*16):0;
+  for(let i=0;i<4;i++){const cx0=175+i*217,isT=!st&&E<0&&tieTop.includes(i),isL=E<0?(LD===i||isT):i===WIN,pulse=!st&&f64&&i===first64.c?.5+.5*Math.sin(t*16):(!st&&D.callout>=2&&E<0&&m===TOP-1&&duel.length<2&&i!==LD&&HO[i]===TOP-2&&TV>=4.2)?.35+.35*Math.sin(t*9):0;
    x.save();x.globalAlpha=al;if(isL||pulse){x.strokeStyle=`rgba(255,210,63,${isT?.6+.35*Math.sin(t*9):isL?.95:pulse})`;x.shadowColor='#ffd23f';x.shadowBlur=14;x.lineWidth=4;x.beginPath();x.roundRect(cx0-98,470,196,136,22);x.stroke()}x.restore();
    txt(NAMES[i],514,30,col(i,72),al,cx0,170);
    const hv=E>=0&&i===WIN?TOP:HO[i];txt(hv<0?'–':label(hv),588,hv>=TOP?58:56,'#fff',al,cx0,180)}}
  panelText(false,1-lf);panelText(true,lf);
  // FOLLOW CALL: small pill over the jar for the last FOLLOWS seconds, then the loop cuts back to frame 0
- {const FS=D.follows||2.0,PF=D.pillfix?.62:.35,fa=ease((tv-(DUR-FS))/.15)*(1-ease((tv-(DUR-PF))/(D.pillfix?.26:.3)));if(fa>0){const PY=D.pilly||1040;x.save();x.globalAlpha=(D.pillfix?.45:.62)*fa;x.fillStyle='#05030c';x.fillRect(XL,640,XR-XL,FL-640+14);x.restore();x.save();x.globalAlpha=fa;x.fillStyle='rgba(8,8,30,.88)';x.strokeStyle='rgba(255,210,63,.7)';x.lineWidth=3;x.beginPath();x.roundRect(CX-330,PY-58,660,92,46);x.fill();x.stroke();x.restore();txt(D.followText||'Follow → next one tomorrow',PY+6,D.pillfix?56:50,'#ffd23f',fa,CX,600)}}
+ {const FS=D.follows||2.0,P2=D.pill>=2,PF=P2?.3:D.pillfix?.62:.35,fa=ease((tv-(DUR-FS))/.15)*(1-ease((tv-(DUR-PF))/(P2?.25:D.pillfix?.26:.3)));if(fa>0){const PY=D.pilly||1040;x.save();x.globalAlpha=(D.pillfix?.45:.62)*fa;x.fillStyle='#05030c';x.fillRect(XL,640,XR-XL,FL-640+14);x.restore();x.save();x.globalAlpha=fa;x.fillStyle=P2?'#ffd23f':'rgba(8,8,30,.88)';x.strokeStyle=P2?'#fff6d0':'rgba(255,210,63,.7)';x.lineWidth=P2?4:3;if(P2){x.shadowColor='#ffd23f';x.shadowBlur=26}x.beginPath();x.roundRect(CX-330,PY-58,660,92,46);x.fill();x.stroke();x.restore();
+  if(P2){x.save();x.globalAlpha=fa;x.font='900 54px "DejaVu Sans",Arial,sans-serif';x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#1a0b2e';const ft=D.followText||'Follow → next one tomorrow';let fs=54;while(x.measureText(ft).width>600&&fs>30){fs-=2;x.font='900 '+fs+'px "DejaVu Sans",Arial,sans-serif'}x.fillText(ft,CX,PY+6);x.restore()}
+  else txt(D.followText||'Follow → next one tomorrow',PY+6,D.pillfix?56:50,'#ffd23f',fa,CX,600)}}
  return c.toDataURL('image/jpeg',0.93)}
 window.draw=draw;
 </script>
