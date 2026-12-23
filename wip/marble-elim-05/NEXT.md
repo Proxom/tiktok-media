@@ -6,8 +6,8 @@ Build: cd tools/marble-elim && LSP=1200 RAD=20 GAME=5 LASTWIN=3 WINEX=3 CHAMPSLO
   && node faces.js data.js && node check.js data.js && TMPD=<scratch>/build ./make.sh raw.mp4 4 && ../loopfade.sh raw.mp4 out.mp4 && ../ball-battle/gate.sh out.mp4 gate/
 Result: seed 5701; out order GREEN (last champ, gate 1 at 4.58 s), PURPLE, RED, BLUE, YELLOW; ORANGE wins at 27.57 s video (84 %), 32.75 s.
   YELLOW was first through gate 1 and lost the final duel by 47 px. check.js PASS (tunnel 0, maxPen line 0.06, peg 0.00, maxStep/r 0.096, 600 Hz). Voices 9.
-Engine changes (page.html/sim.js): champ-out beat "Last game's champ GREEN is OUT 👑❌" + crown on its OUT tag (CHAMPSLOW opt-in slow window, here not active
-  because the out came in the normal-speed phase... window applied in tmap only when CHAMPSLOW set: .5 x for 0.85 s), rule line only after the 1st out (later outs: live
+Engine changes (page.html/sim.js): champ-out beat "Last game's champ GREEN is OUT 👑❌" + crown on its OUT tag; sim.js CHAMPSLOW=<speed> (opt-in) adds a
+  short slow window (0.5 s before to 0.35 s after the champ's OUT) in tmap; rule line only after the 1st out (later outs: live
   "Gate k · x of y through"), follow dim .82 + wider pill (text 40 px), shorter end story line ("<C> led at gate 1… and lost 😱", >= 34 px),
   OUT tags clamped to x 190-720 and y <= 1330 (left safe zone + GATE label), winner crown small on the chip corner.
 Caption: Game 5 🏁 GREEN won Game 4. Last one through the gate is OUT 👀 Pick a color before the trapdoor opens 👇 Follow for Game 6 #satisfying #physics #simulation #oddlysatisfying
