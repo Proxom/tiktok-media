@@ -84,8 +84,8 @@ for(let s=SEED;s<SEED+600;s++){const r=run(s);if(r.fail){log.push(s+':'+r.fail);
 if(!res){console.log(log.slice(-40).join("\n"));const gs=log.map(l=>+((l.match(/gap(\d+)/)||[])[1])).filter(v=>v>=0).sort((a,b)=>a-b);console.log("gaps",gs.slice(0,15).join(" "),"lastOutY filter + others");process.exit(1)}
 console.log('seed',res.seed,'winner',res.winner,'outs',res.outs.join(','),'endT',res.endT.toFixed(2),'lastGap',res.lastGap.toFixed(0),'gates',res.events.filter(e=>e.type==='gate').length,
  'pegHits',res.events.filter(e=>e.type==='peg').length,'maxPen',res.maxPen.toFixed(2),'maxStep/r',res.maxStep.toFixed(3),'tunnel',res.tunnel,'tried',log.length);
-{const SPf=+process.env.SLOW||.35,s0=res.endT-(+process.env.S0||1.1),s1=res.endT+(+process.env.S1||.35),TAIL=+process.env.TAIL||3.6,end=Math.min((res.frames.length-1)/60,res.endT+TAIL);
- const VF=60;res.vfps=VF;const tm=[];let ts=0,sp=1;while(ts<end){tm.push(+ts.toFixed(4));const tg=(ts>=s0&&ts<s1)?SPf:1;sp+=(tg-sp)*Math.min(1,(1/VF)/.12);ts+=sp/VF}
+{const LW=process.env.LASTWIN!==undefined?+process.env.LASTWIN:-1,co=res.events.find(e=>e.type==='out'&&e.m===LW&&e.t<res.endT-.5),c0=co&&process.env.CHAMPSLOW?co.t-.5:-9,c1=co&&process.env.CHAMPSLOW?co.t+.35:-9,CSP=+process.env.CHAMPSLOW||1,SPf=+process.env.SLOW||.35,s0=res.endT-(+process.env.S0||1.1),s1=res.endT+(+process.env.S1||.35),TAIL=+process.env.TAIL||3.6,end=Math.min((res.frames.length-1)/60,res.endT+TAIL);
+ const VF=60;res.vfps=VF;const tm=[];let ts=0,sp=1;while(ts<end){tm.push(+ts.toFixed(4));const tg=(ts>=s0&&ts<s1)?SPf:(ts>=c0&&ts<c1)?CSP:1;sp+=(tg-sp)*Math.min(1,(1/VF)/.12);ts+=sp/VF}
  res.tmap=tm;console.log('video frames',tm.length,'video dur',(tm.length/VF).toFixed(2),'win at video t',(tm.findIndex(v=>v>=res.endT)/VF).toFixed(2))}
 res.game=+process.env.GAME||0;res.lastWin=process.env.LASTWIN!==undefined?+process.env.LASTWIN:-1;if(process.env.FOLLOWTEXT)res.followText=process.env.FOLLOWTEXT;
 fs.writeFileSync(OUT,'window.DATA='+JSON.stringify(res)+';\n');
