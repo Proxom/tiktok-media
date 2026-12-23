@@ -53,7 +53,7 @@ function draw(tv){
    x.save();x.globalAlpha=k;x.strokeStyle=col(ci,72);x.shadowColor=col(ci,60);x.shadowBlur=26;x.lineWidth=9;x.beginPath();x.arc(o.x,o.y,R+80*ease(Math.min(1,s/.5)),0,7);x.stroke();
    x.lineWidth=4;x.beginPath();x.arc(o.x,o.y,R+30*ease(Math.min(1,s/.35)),0,7);x.stroke();x.shadowBlur=0;
    for(let j=0;j<16;j++){const a=j*Math.PI/8+ci,d=20+190*s;x.fillStyle=col(ci,62);x.beginPath();x.arc(o.x+Math.cos(a)*d,o.y+Math.sin(a)*d+200*s*s,8*k+1,0,7);x.fill()}x.restore();
-   const ty=Math.min(o.y-70-50*ease(Math.min(1,s/1.3)),1380);txt('❌',ty,72,'#fff',k,Math.min(Math.max(o.x,130),800),110);txt((D.game>1&&ci===D.lastWin?'👑 ':'')+NAMES[ci]+' OUT',ty+62,34,col(ci,76),k,Math.min(Math.max(o.x,130),800),200)}continue}
+   /* 23 Dec (G5 review): OUT tags stay inside x 80-900 (safe zone) and off the GATE label */const ty=Math.min(o.y-70-50*ease(Math.min(1,s/1.3)),1330),lx=Math.min(Math.max(o.x,190),720);txt('❌',ty,72,'#fff',k,lx,110);txt((D.game>1&&ci===D.lastWin?'👑 ':'')+NAMES[ci]+' OUT',ty+62,34,col(ci,76),k,lx,220)}continue}
   const lg=gates.filter(g=>g.m===ci&&g.t<=t).pop(),fl=lg&&t-lg.t<.25?.25*(1-(t-lg.t)/.25):0;ball(p[0],p[1],R,ci,1,fl);if(D.faces)Faces.draw(x,D.faces,ci,t,p[0],p[1],R,{lid:col(ci,36),ey:-.06})}
  {const na=t<D.TOPEN?1:1-cl((t-D.TOPEN)/.35);if(na>0)for(let ci=0;ci<N;ci++){const p=pos[ci];if(p)txt(NAMES[ci],p[1]-R-15,19,col(ci,76),na,p[0],96)}}
  // lift glass front highlight
@@ -81,7 +81,7 @@ function draw(tv){
  for(let pi=0;pi<N;pi++){const ci=D.order[pi],cx0=145+pi*142,isOut=ci in outT&&outT[ci]<=t,isW=er>=0&&ci===WIN,dg=danger.includes(ci);x.save();
   if(isW||dg){x.strokeStyle=isW?'rgba(255,210,63,.95)':'rgba(255,59,77,.9)';x.shadowColor=isW?'#ffd23f':'#ff3b4d';x.shadowBlur=14;x.lineWidth=4;x.beginPath();x.roundRect(cx0-64,478,128,124,20);x.stroke()}x.restore();
   ball(cx0,520,22,ci,isOut?.28:1,0);if(isOut){x.save();x.strokeStyle='rgba(255,70,80,.95)';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(cx0-18,502);x.lineTo(cx0+18,538);x.moveTo(cx0+18,502);x.lineTo(cx0-18,538);x.stroke();x.restore()}
-  if(isW)txt('👑',470,34,'#fff',1,cx0,60);txt(NAMES[ci],584,24,isOut?'rgba(255,255,255,.35)':col(ci,74),1,cx0,134)}
+  if(isW)txt('👑',494,26,'#fff',1,cx0+30,40);txt(NAMES[ci],584,24,isOut?'rgba(255,255,255,.35)':col(ci,74),1,cx0,134)}
  // FOLLOW CALL: small pill over the dimmed board for the last 1.4 s, then the loop cuts back to frame 0
  {const FS=D.follows||2.0,fa=ease((tv-(DUR-FS))/.15)*HF;if(fa>0){const PY=1000;x.save();x.globalAlpha=(D.pillDim||.82)*fa;x.fillStyle='#05030c';x.fillRect(D.XL-10,636,D.LXR-D.XL+20,800);x.restore();
   x.save();x.globalAlpha=fa;x.fillStyle='rgba(8,8,30,.9)';x.strokeStyle='rgba(255,210,63,.7)';x.lineWidth=3;x.beginPath();x.roundRect(490-340,PY-48,680,74,37);x.fill();x.stroke();x.restore();txt(D.followText||'Follow → a new race every day',PY+3,40,'#ffd23f',fa,490,640)}}
