@@ -72,9 +72,13 @@ function run(seed,ccd){
  return{idle,frames,events,king,endT:king.t,win:king.c,best,second,changes,seed,drops:nd,XL,XR,CX,FL,JT,DY,AMP,P,ph,R0,RF,TOP,fps:FPS,tunnel,maxPen,maxStep,penAt,GROW};
 }
 const MIN=+process.env.MINT||21,MAX=+process.env.MAXT||27;let res=null,log=[];
+// EARLYK (Game 11 review): the seed must show a stakes beat in the first seconds: a TAKEOVER merge (newest color eats another color's ball) that makes
+// number tier >= EARLYK, between video PRE+.8 and PRE+EARLYW s (sim time; playback is 1:1 there)
+const EK=+process.env.EARLYK||0,EW_=+process.env.EARLYW||3,PRE_=+process.env.PRE||0;
+const early=r=>!EK||r.events.some(e=>e.type==='merge'&&e.from!==e.c&&e.k>=EK&&e.t>=PRE_+.8&&e.t<=PRE_+EW_);
 const NS=+process.env.NS||600;for(let s=SEED;s<SEED+NS;s++){const r=run(s,0);if(r.fail){log.push(s+':'+r.fail+(r.t?r.t.toFixed(1):''));continue}
  log.push(s+':king'+r.endT.toFixed(1)+' win'+r.win+' lose'+r.king.lose+' ch'+r.changes+' step'+r.maxStep.toFixed(2)+' idle'+r.idle.toFixed(1));
- const ok=r.endT>MIN&&r.endT<MAX&&r.changes>=(+process.env.LEADMIN||2)&&r.second>=TOP-(+process.env.CLOSE||1)&&r.maxStep<.25&&(process.env.WINEX||'').split(',').indexOf(String(r.win))<0&&r.idle<(+process.env.IDLE||99);
+ const ok=r.endT>MIN&&r.endT<MAX&&r.changes>=(+process.env.LEADMIN||2)&&r.second>=TOP-(+process.env.CLOSE||1)&&r.maxStep<.25&&(process.env.WINEX||'').split(',').indexOf(String(r.win))<0&&r.idle<(+process.env.IDLE||99)&&early(r);
  if(ok){const r2=run(s,1);if(r2.tunnel===0&&r2.maxPen<4){res=r2;break}log.push(s+':ccd tunnel '+r2.tunnel+' pen '+r2.maxPen.toFixed(1)+' at '+JSON.stringify(r2.penAt))}}
 if(!res){console.log(log.slice(-40).join('\n'));process.exit(1)}
 console.log('seed',res.seed,'winner',res.win,'best',res.best.join('/'),'second',res.second,'leadChanges',res.changes,'king at',res.endT.toFixed(2),'drops',res.drops,
@@ -85,5 +89,5 @@ console.log('seed',res.seed,'winner',res.win,'best',res.best.join('/'),'second',
  const FF64=+process.env.FF64||0,one64=res.frames.map((F,f)=>f<Math.round(res.endT*60)&&F.filter(q=>q[2]===res.TOP-1).length===1);
  const VF=60;res.vfps=VF;const PRE=+process.env.PRE||0;res.pre=PRE;const tm=[];let ts=PRE,sp=1;while(ts<end){tm.push(+ts.toFixed(4));const tg=(ts>=s0&&ts<s1)?SP:(FF64&&ts<s0-.6&&one64[Math.round(ts*60)])?FF64:(ts>=FF0&&ts<FF1)?FF:1;sp+=(tg-sp)*Math.min(1,(1/VF)/.12);ts+=sp/VF}
  res.tmap=tm;console.log('video frames',tm.length,'video dur',(tm.length/VF).toFixed(2),'king at video t',(tm.findIndex(v=>v>=res.endT)/VF).toFixed(2),'=',(100*tm.findIndex(v=>v>=res.endT)/tm.length).toFixed(1)+'%')}
-res.game=+process.env.GAME||1;if(process.env.FOLLOWTEXT)res.followText=process.env.FOLLOWTEXT;if(process.env.CLOCK)res.clock=1;if(process.env.ZOOM)res.zoom=+process.env.ZOOM;if(process.env.ZS)res.zs=+process.env.ZS;if(process.env.ZY)res.zy=+process.env.ZY;if(process.env.SUB)res.sub=+process.env.SUB;if(process.env.PILLFIX)res.pillfix=1;for(const k of ['KFIX','STAKES','NUMBIG','KHAPPY','PILLY','CALLOUT','PILL','CONF'])if(process.env[k])res[k.toLowerCase()]=+process.env[k];
+res.game=+process.env.GAME||1;if(process.env.FOLLOWTEXT)res.followText=process.env.FOLLOWTEXT;if(process.env.CLOCK)res.clock=1;if(process.env.ZOOM)res.zoom=+process.env.ZOOM;if(process.env.ZS)res.zs=+process.env.ZS;if(process.env.ZY)res.zy=+process.env.ZY;if(process.env.SUB)res.sub=+process.env.SUB;if(process.env.PILLFIX)res.pillfix=1;for(const k of ['KFIX','STAKES','NUMBIG','KHAPPY','PILLY','CALLOUT','PILL','CONF','EARLY','WINX','RCLIP','PILLAUTO'])if(process.env[k])res[k.toLowerCase()]=+process.env[k];
 fs.writeFileSync(OUT,'window.DATA='+JSON.stringify(res)+';\n');
