@@ -7,7 +7,7 @@ const c=document.getElementById('c'),x=c.getContext('2d');
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=v=>{v=cl(v);return v*v*(3-2*v)};
 const GOLD=l=>`hsl(46,100%,${l}%)`,RED=l=>`hsl(356,92%,${l}%)`;
 const TVC=D.tmap.findIndex(v=>v>=ET)/(D.vfps||60);/* 21 Dec (R7 review): end subline timed in VIDEO time, so it shows within 0.2 s of the catch even inside slow-mo */
-const ent=D.events.filter(e=>e.type==='enter'),dod=D.events.filter(e=>e.type==='dodge'),bmp=D.events.filter(e=>e.type==='bump'),cat=D.events.find(e=>e.type==='catch');
+const ent=D.events.filter(e=>e.type==='enter'),dod=D.events.filter(e=>e.type==='dodge'),bmp=D.events.filter(e=>e.type==='bump'),clo=D.events.filter(e=>e.type==='close'&&e.gap<(D.closeGap||14)),cat=D.events.find(e=>e.type==='catch');
 function countAt(arr,t){let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m].t<=t)lo=m+1;else hi=m}return lo}
 const EMO=/(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)/u;
 let HF=1;/* 19 Nov: HUD text fades out before the 0.4 s loop cross-fade */
@@ -29,12 +29,18 @@ function draw(tv){
  const caught=t>=ET,er=caught?t-ET:-1,P=caught?[cat.px,cat.py]:[L(0),L(1)];
  const CH=[];for(let k=0;k<NC;k++){const on=F1[4+3*k]&&F0[4+3*k];CH.push(on?[L(2+3*k),L(3+3*k)]:F1[4+3*k]?[F1[2+3*k],F1[3+3*k]]:null)}
  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.shadowBlur=0;x.drawImage(bg,0,0);
+ /* 25 Dec (R8 review): CLOSE call = short 3.5 % push-in on the near miss (arena only, panel unchanged) */
+ const ncl=countAt(clo,t),lc=ncl?clo[ncl-1]:null,cs=lc?t-lc.t:9,zq=caught?0:Math.sin(Math.PI*cl(cs/.7))*(cs<.7?1:0),zs=1+.035*zq;
+ x.save();if(zs>1.0005){x.translate(lc.x,lc.y);x.scale(zs,zs);x.translate(-lc.x,-lc.y)}
  const ne=countAt(ent,t),nd=countAt(dod,t),lastD=nd?dod[nd-1]:null,ds=lastD?t-lastD.t:9;
  // arena ring
  const nb=countAt(bmp,t),lb=nb?bmp[nb-1]:null,pulse=lb?Math.max(0,1-(t-lb.t)/.18)*.6:0,cg=caught?Math.exp(-er*1.2):0;
  x.save();x.lineWidth=HT*2;x.strokeStyle=caught?`hsl(356,95%,${60+20*cg}%)`:`hsl(${HUE},95%,${62+16*pulse}%)`;x.shadowColor=caught?'hsl(356,100%,60%)':`hsl(${HUE},100%,60%)`;x.shadowBlur=22+18*pulse+40*cg;x.beginPath();x.arc(CX,CY,R,0,7);x.stroke();x.restore();
  // 21 Dec (R7 review): incoming marker = a pulsing red ring on the rim where the next chaser enters, from 1.3 s before (so frame 0 already shows the threat)
  for(const e of ent){const s=e.t-t;if(s<=0||s>1.3||caught)continue;const q=1-s/1.3,pl=.5+.5*Math.sin(t*14);x.save();x.globalAlpha=(.5+.4*q)*(.65+.35*pl);x.fillStyle='rgba(255,60,80,.12)';x.beginPath();x.arc(e.x,e.y,RC*(1.5-.5*q),0,7);x.fill();x.strokeStyle=RED(66);x.lineWidth=5;x.setLineDash([10,8]);x.beginPath();x.arc(e.x,e.y,RC*(1.5-.5*q),0,7);x.stroke();x.setLineDash([]);x.restore();break}
+ // 25 Dec (R8 review): the 10 chasers WAIT as red studs on the top of the ring from frame 0; each one pops off when its chaser enters
+ for(let k=0;k<NC;k++){const a=-Math.PI/2+(k-(NC-1)/2)*.15,sx=CX+Math.cos(a)*R,sy=CY+Math.sin(a)*R,s=t-ent[k].t;if(s>.35)continue;const pop=s>0?s/.35:0,pl=.5+.5*Math.sin(t*9-k*.7);
+  x.save();x.globalAlpha=(1-pop)*(s>0?1:.75+.25*pl);x.shadowColor=RED(55);x.shadowBlur=14;x.fillStyle=s>0?'#fff':RED(58);x.beginPath();x.arc(sx,sy,14*(1+.8*pop),0,7);x.fill();x.shadowBlur=0;x.strokeStyle='rgba(30,4,8,.9)';x.lineWidth=3;x.stroke();x.restore()}
  // entry pops
  for(const e of ent){const s=t-e.t;if(s<0||s>.6)continue;const q=s/.6;x.save();x.globalAlpha=.8*(1-q);x.strokeStyle=RED(70);x.lineWidth=5*(1-q)+1;x.beginPath();x.arc(e.x,e.y,RC+50*ease(q),0,7);x.stroke();x.restore()}
  // runner trail
@@ -55,7 +61,9 @@ function draw(tv){
   if(er<.35){const g2=x.createRadialGradient(cat.px,cat.py,0,cat.px,cat.py,240);g2.addColorStop(0,`rgba(255,230,140,${.6*(1-er/.35)})`);g2.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g2;x.fillRect(cat.px-240,cat.py-240,480,480)}}}
  // DODGE! label above the runner
  if(lastD&&ds<.6&&!caught&&!(D.prev&&t>=D.prev&&t<D.prev+1.1)){ /* 11 Dec: no DODGE! label while the NEW RECORD banner shows */const a=ds<.45?1:1-(ds-.45)/.15,sc=1+.3*Math.exp(-ds*8),up=P[1]-RR-40>680;txt('DODGE!',up?P[1]-RR-40:P[1]+RR+62,40*sc,'#fff',a,cl(P[0],240,760),300)}
+ else if(lc&&cs<.7&&!caught&&!(D.prev&&t>=D.prev&&t<D.prev+1.1)){const a=cs<.55?1:1-(cs-.55)/.15,up=P[1]-RR-40>680;txt('SO CLOSE! 😱',up?P[1]-RR-40:P[1]+RR+62,42*(1+.3*Math.exp(-cs*8)),'#ffb347',a,cl(P[0],260,740),340)}
  /* 11 Dec: the in-ring NEW RECORD banner is gone (it covered the runner/DODGE!); the top-bar line pops instead */
+ x.restore();
  if(caught&&er<.25){x.fillStyle=`rgba(255,240,200,${.07*(1-er/.25)})`;x.fillRect(0,0,W,H)}
  const vg=x.createRadialGradient(W/2,H*.5,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=vg;x.fillRect(0,0,W,H);
  // top panel: hook + live counters
@@ -70,9 +78,10 @@ function draw(tv){
  else{const s=1+.22*Math.exp(-er*5);txt(`CAUGHT by #${D.catcher+1} 😵`,392,62*s,RED(70),1);txt(PB?(ET>PB?`${ET.toFixed(1)} s · NEW RECORD 🏆 (was ${PB.toFixed(1)} s)`:PB-ET<2.5?`${ET.toFixed(1)} s · just ${(PB-ET).toFixed(1)} s short 😱`:`${ET.toFixed(1)} s · The record stays ${PB.toFixed(1)} s 💬`):`It lasted ${ET.toFixed(1)} s · Did you guess it? 💬`,448,42,'#fff',ease((tv-TVC-.04)/.14))}
  // counters row
  const ry=548,PF=ease((tv-(D.tmap.length/(D.vfps||60)-1.4))/.15),RA=1-PF;/* 19 Nov: counter row + speed bar fade out under the follow pill */x.save();x.textAlign='center';
- txt(`⏱ ${tm.toFixed(1)} s`,ry,caught?58:52,caught||(PB&&tm>=PB)?'#ffd23f':'#fff',RA,270,330);
- txt(`CHASERS ${ne}/${NC}`,ry-6,34,RED(72),RA,570,230);txt('·',ry-6,34,'rgba(255,255,255,.6)',RA,704,30);txt(`DODGES ${nd}`,ry-6,34,'#fff',RA,800,170);txt('chaser speed',ry+46,22,'rgba(255,190,200,.85)',RA,680,300);{const ii=Math.min(D.tmap.length-2,Math.max(0,Math.round(tv*VF))),rt=(D.tmap[ii+1]-D.tmap[ii])*VF,sa=Math.max(0,Math.min(1,(.85-rt)/.25));if(sa>0&&!caught)txt('SLOW-MO 🐢',ry+46,24,'#ffd23f',sa*RA,270,200)} /* 19 Nov: slow-motion cue under the timer */x.restore();
- {const pc=cl((1+D.cgrow*Math.min(t,ET))*D.vc0/D.vr);x.save();x.globalAlpha=RA;x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.roundRect(470,ry+8,420,12,6);x.fill();x.fillStyle=RED(58);x.shadowColor=RED(60);x.shadowBlur=8;x.beginPath();x.roundRect(470,ry+8,420*pc,12,6);x.fill();x.restore()}
+ const HC=caught?ease(er/.3):0,SA=RA*(1-HC);/* 25 Dec (R8 review): after the catch the stats row + speed bar fade, the timer slides to the center */
+ txt(`⏱ ${tm.toFixed(1)} s`,ry+6*HC,caught?52+14*HC:52,caught||(PB&&tm>=PB)?'#ffd23f':'#fff',RA,270+(CX-270)*HC,330+120*HC);
+ txt(`CHASERS ${ne}/${NC}`,ry-6,34,RED(72),SA,570,230);txt('·',ry-6,34,'rgba(255,255,255,.6)',SA,704,30);txt(`DODGES ${nd}`,ry-6,34,'#fff',SA,800,170);txt('chaser speed',ry+50,28,'rgba(255,190,200,.9)',SA,680,300);{const ii=Math.min(D.tmap.length-2,Math.max(0,Math.round(tv*VF))),rt=(D.tmap[ii+1]-D.tmap[ii])*VF,sa=Math.max(0,Math.min(1,(.85-rt)/.25));if(sa>0&&!caught)txt('SLOW-MO 🐢',ry+50,30,'#ffd23f',sa*RA,270,220)} /* 19 Nov: slow-motion cue under the timer */x.restore();
+ {const pc=cl((1+D.cgrow*Math.min(t,ET))*D.vc0/D.vr);x.save();x.globalAlpha=SA;x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.roundRect(470,ry+8,420,12,6);x.fill();x.fillStyle=RED(58);x.shadowColor=RED(60);x.shadowBlur=8;x.beginPath();x.roundRect(470,ry+8,420*pc,12,6);x.fill();x.restore()}
  // follow call, last FS seconds
  {const DUR=D.tmap.length/VF,FS=1.4,fa=ease((tv-(DUR-FS))/.15);if(fa>0){const PY=546;x.save();x.globalAlpha=fa;x.fillStyle='rgba(8,8,30,1)';x.fillRect(90,480,820,110);x.restore();x.save();x.globalAlpha=fa*HF;x.fillStyle='rgba(8,8,30,.88)';x.strokeStyle='rgba(255,210,63,.7)';x.lineWidth=3;x.beginPath();x.roundRect(CX-320,PY-56,640,86,43);x.fill();x.stroke();x.restore();txt(D.followText||'Follow → a new one every day',PY+4,46,'#ffd23f',fa,CX,590)}}
  return c.toDataURL('image/jpeg',0.93)}
