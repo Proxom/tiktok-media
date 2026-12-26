@@ -75,19 +75,23 @@ const MIN=+process.env.MINT||21,MAX=+process.env.MAXT||27;let res=null,log=[];
 // EARLYK (Game 11 review): the seed must show a stakes beat in the first seconds: a TAKEOVER merge (newest color eats another color's ball) that makes
 // number tier >= EARLYK, between video PRE+.8 and PRE+EARLYW s (sim time; playback is 1:1 there)
 const EK=+process.env.EARLYK||0,EW_=+process.env.EARLYW||3,PRE_=+process.env.PRE||0;
+// F64MIN / ONE64MAX (Game 12 review): the FIRST 64 must appear at sim time >= F64MIN, and the lull with exactly one 64 (first 64 -> second 64) must be <= ONE64MAX sim s
+const F64MIN=+process.env.F64MIN||0,ONE64MAX=+process.env.ONE64MAX||99;
+const f64ok=r=>{const m64=r.events.filter(e=>e.type==='merge'&&e.k===r.TOP-1);if(!m64.length)return false;r.f64=m64[0].t;r.one64=m64.length>1?m64[1].t-m64[0].t:99;return r.f64>=F64MIN&&r.one64<=ONE64MAX};
 const early=r=>!EK||r.events.some(e=>e.type==='merge'&&e.from!==e.c&&e.k>=EK&&e.t>=PRE_+.8&&e.t<=PRE_+EW_);
 const NS=+process.env.NS||600;for(let s=SEED;s<SEED+NS;s++){const r=run(s,0);if(r.fail){log.push(s+':'+r.fail+(r.t?r.t.toFixed(1):''));continue}
- log.push(s+':king'+r.endT.toFixed(1)+' win'+r.win+' lose'+r.king.lose+' ch'+r.changes+' step'+r.maxStep.toFixed(2)+' idle'+r.idle.toFixed(1));
- const ok=r.endT>MIN&&r.endT<MAX&&r.changes>=(+process.env.LEADMIN||2)&&r.second>=TOP-(+process.env.CLOSE||1)&&r.maxStep<.25&&(process.env.WINEX||'').split(',').indexOf(String(r.win))<0&&r.idle<(+process.env.IDLE||99)&&early(r);
+ f64ok(r);log.push(s+':king'+r.endT.toFixed(1)+' f64 '+(r.f64||0).toFixed(1)+' one64 '+(r.one64||0).toFixed(1)+' win'+r.win+' lose'+r.king.lose+' ch'+r.changes+' step'+r.maxStep.toFixed(2)+' idle'+r.idle.toFixed(1));
+ const ok=r.endT>MIN&&r.endT<MAX&&r.changes>=(+process.env.LEADMIN||2)&&r.second>=TOP-(+process.env.CLOSE||1)&&r.maxStep<.25&&(process.env.WINEX||'').split(',').indexOf(String(r.win))<0&&r.idle<(+process.env.IDLE||99)&&early(r)&&f64ok(r);
  if(ok){const r2=run(s,1);if(r2.tunnel===0&&r2.maxPen<4){res=r2;break}log.push(s+':ccd tunnel '+r2.tunnel+' pen '+r2.maxPen.toFixed(1)+' at '+JSON.stringify(r2.penAt))}}
 if(!res){console.log(log.slice(-40).join('\n'));process.exit(1)}
+if(res)f64ok(res);
 console.log('seed',res.seed,'winner',res.win,'best',res.best.join('/'),'second',res.second,'leadChanges',res.changes,'king at',res.endT.toFixed(2),'drops',res.drops,
- 'merges',res.events.filter(e=>e.type==='merge').length,'maxPen',res.maxPen.toFixed(2),'maxStep/r',res.maxStep.toFixed(3),'tunnel',res.tunnel,'idle',res.idle.toFixed(2),'tried',log.length);
+ 'merges',res.events.filter(e=>e.type==='merge').length,'maxPen',res.maxPen.toFixed(2),'maxStep/r',res.maxStep.toFixed(3),'tunnel',res.tunnel,'idle',res.idle.toFixed(2),'first64',(res.f64||0).toFixed(2),'one64',(res.one64||0).toFixed(2),'tried',log.length);
 {const SP=+process.env.SLOW||.35,s0=res.endT-(+process.env.S0||.8),s1=res.endT+(+process.env.S1||.35),TAIL=+process.env.TAIL||4.2,end=Math.min((res.frames.length-1)/60,res.endT+TAIL);
  const FF=+process.env.FF||1,FF0=+process.env.FF0||6,FF1=+process.env.FF1||17; // FF: fast-forward playback of the long middle (review 11 Nov)
  // FF64 (Game 10 review): faster playback while exactly ONE 64 waits in the jar (the lull before the second 64), never inside the slow-motion window
  const FF64=+process.env.FF64||0,one64=res.frames.map((F,f)=>f<Math.round(res.endT*60)&&F.filter(q=>q[2]===res.TOP-1).length===1);
  const VF=60;res.vfps=VF;const PRE=+process.env.PRE||0;res.pre=PRE;const tm=[];let ts=PRE,sp=1;while(ts<end){tm.push(+ts.toFixed(4));const tg=(ts>=s0&&ts<s1)?SP:(FF64&&ts<s0-.6&&one64[Math.round(ts*60)])?FF64:(ts>=FF0&&ts<FF1)?FF:1;sp+=(tg-sp)*Math.min(1,(1/VF)/.12);ts+=sp/VF}
  res.tmap=tm;console.log('video frames',tm.length,'video dur',(tm.length/VF).toFixed(2),'king at video t',(tm.findIndex(v=>v>=res.endT)/VF).toFixed(2),'=',(100*tm.findIndex(v=>v>=res.endT)/tm.length).toFixed(1)+'%')}
-res.game=+process.env.GAME||1;if(process.env.FOLLOWTEXT)res.followText=process.env.FOLLOWTEXT;if(process.env.CLOCK)res.clock=1;if(process.env.ZOOM)res.zoom=+process.env.ZOOM;if(process.env.ZS)res.zs=+process.env.ZS;if(process.env.ZY)res.zy=+process.env.ZY;if(process.env.SUB)res.sub=+process.env.SUB;if(process.env.PILLFIX)res.pillfix=1;for(const k of ['KFIX','STAKES','NUMBIG','KHAPPY','PILLY','CALLOUT','PILL','CONF','EARLY','WINX','RCLIP','PILLAUTO','HOOKBIG'])if(process.env[k])res[k.toLowerCase()]=+process.env[k];
+res.game=+process.env.GAME||1;if(process.env.FOLLOWTEXT)res.followText=process.env.FOLLOWTEXT;if(process.env.CLOCK)res.clock=1;if(process.env.ZOOM)res.zoom=+process.env.ZOOM;if(process.env.ZS)res.zs=+process.env.ZS;if(process.env.ZY)res.zy=+process.env.ZY;if(process.env.SUB)res.sub=+process.env.SUB;if(process.env.PILLFIX)res.pillfix=1;for(const k of ['CALLOUT3','PUNCH','LOOPCUT','KFIX','STAKES','NUMBIG','KHAPPY','PILLY','CALLOUT','PILL','CONF','EARLY','WINX','RCLIP','PILLAUTO','HOOKBIG'])if(process.env[k])res[k.toLowerCase()]=+process.env[k];
 fs.writeFileSync(OUT,'window.DATA='+JSON.stringify(res)+';\n');

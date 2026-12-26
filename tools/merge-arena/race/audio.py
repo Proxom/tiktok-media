@@ -24,6 +24,8 @@ MELS={'frere':('C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4 E4 F4 G4 '
  # "Joy to the World" (Isaac Watts 1719 / Lowell Mason 1839, public domain), first three lines in F, own arrangement (F4 = 349 Hz max)
  # "We Wish You a Merry Christmas" (traditional English, public domain), first two lines in D, own arrangement (G4 = 392 Hz max)
  'wish':'A3 D4 D4 E4 D4 C#4 B3 B3 B3 E4 E4 F#4 E4 D4 C#4 A3 A3 F#4 F#4 G4 F#4 E4 D4 B3 A3 A3 B3 E4 C#4 D4',
+ # "Ode to Joy" (Beethoven 1824, public domain), first two lines in C, own arrangement (G4 = 392 Hz max)
+ 'ode':'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4',
  'joy':'F4 E4 D4 C4 Bb3 A3 G3 F3 C4 D4 D4 E4 E4 F4 F4 F4 E4 D4 C4 C4 Bb3 A3'}
 MEL=MELS[os.environ.get('MEL','frere')].split()
 hz0=hz
