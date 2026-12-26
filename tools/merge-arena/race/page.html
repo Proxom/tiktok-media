@@ -91,7 +91,7 @@ function draw(tv){
  const chNow=CH.filter(e=>t>=e.t&&t-e.t<1.4).pop(),first64=merges.find(e=>e.k===TOP-1),f64=first64&&t>=first64.t&&t-first64.t<1.6&&duel.length<2;
  // panel texts; in the last 0.35 s the panel cross-fades back to its frame-0 state so the loop seam matches (review 11 Nov)
  const lf=D.loopcut?(tv>=DUR-1.5/VF?1:0):ease((tv-(DUR-.35))/.3);
- function panelText(st,al){if(al<=0)return;const E=st?-1:er,HO=st?H0:hold,LD=st?-1:lead,TV=st?0:tv;
+ function panelText(st,al){if(al<=0)return;const E=st?-1:er,HO=st?H0:hold,LD=st?(D.loopcut?(()=>{const m0=Math.max(...H0),l0=H0.map((v,i)=>v===m0&&m0>=0?i:-1).filter(i=>i>=0);return l0.length===1?l0[0]:-1})():-1):lead,TV=st?0:tv;
   if(E<0){txt(D.faces?`Game ${GAME} · Pick a face 👇`:`Game ${GAME} · Pick a color 👇`,385,56*(1+.18*Math.exp(-TV*7)),'#fff',al);
    if(!st&&duel.length>=2)txt('TWO 64s! Who makes the 👑?'+(D.clock?CLK(TV):' 👀'),437,38*(1+.05*Math.sin(t*14)),'#ffd23f',al);
    else if(!st&&f64)txt(`${NAMES[first64.c]} hits 64! 👀 64 + 64 = 👑`+CLK(TV),437,38*(1+.12*Math.exp(-(t-first64.t)*6)),'#ffd23f',al);
@@ -100,7 +100,7 @@ function draw(tv){
    else if(D.stakes&&TV<(D.stakes>=2?4.8:4.5)){const L3=D.stakes>=2?['Who steals the 👑?','Same numbers merge!','Newest color takes it!','First 64 + 64 wins 👑']:['Same numbers merge!','Newest color takes it!','First 64 + 64 wins 👑'],LD3=D.stakes>=2?1.2:1.5;txt(L3[Math.min(L3.length-1,Math.floor(TV/LD3))]+(D.clock?` · ⏱ ${TV.toFixed(1)} s`:''),437,D.sub||40,'#ffd23f',al,500,SMW)}
    else if(!st&&D.callout3&&m===TOP-1&&lead>=0&&TV>=4.2&&first64){const v64=D.tmap.findIndex(q=>q>=first64.t+1.6)/VF,n=Math.max(0,Math.floor((TV-v64)/1.6)),rv=[0,1,2,3].filter(i=>i!==lead).sort((a,b)=>hold[b]-hold[a]),r32=rv.filter(i=>hold[i]===TOP-2),cr=rv[0];
     // Game 12: each callout at most once, then an escalating 'closest rival' beat (no repeated line through a long one-64 wait)
-    const L=n===0?[`${NAMES[lead]} has 64 · next 64 steals it!`,'#ffd23f']:n===1&&r32.length?[`${r32.map(i=>NAMES[i]).join(' + ')} ${r32.length>1?'have':'has'} 32 👀`,col(r32[0],72)]:[`${NAMES[cr]} is closest: ${hold[cr]>=0?label(hold[cr]):'–'} → 64? 😬`,col(cr,72)];
+    const L=n===0?[`${NAMES[lead]} has 64 · next 64 steals it!`,'#ffd23f']:n===1&&r32.length?[`${r32.map(i=>NAMES[i]).join(' + ')} ${r32.length>1?'have':'has'} 32 👀`,col(r32[0],72)]:(()=>{const tie=rv.filter(i=>hold[i]===hold[cr]);return tie.length>1?[`${tie.map(i=>NAMES[i]).join(' + ')} have ${label(hold[cr])} · who gets 64? 😬`,'#ffd23f']:[`${NAMES[cr]} is closest: ${hold[cr]>=0?label(hold[cr]):'–'} → 64? 😬`,col(cr,72)]})();
     txt(L[0]+CLK(TV),437,38*(1+(n>=2?.08:.05)*Math.sin(t*(n>=2?12:8))),L[1],al,500,SMW)}
    else if(!st&&D.callout>=2&&m===TOP-1&&lead>=0&&TV>=4.2){const r32=[0,1,2,3].filter(i=>i!==lead&&hold[i]===TOP-2),ph2=Math.floor(TV/1.6)%2;
     txt(ph2===0||!r32.length?`${NAMES[lead]} has 64 · next 64 steals it!`+CLK(TV):`${r32.map(i=>NAMES[i]).join(' + ')} ${r32.length>1?'have':'has'} 32 👀`+CLK(TV),437,38*(1+.05*Math.sin(t*8)),ph2===0||!r32.length?'#ffd23f':col(r32[0],72),al,500,SMW)}
