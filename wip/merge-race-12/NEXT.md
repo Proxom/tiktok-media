@@ -17,3 +17,10 @@ Result: 103 drops (26/25/26/26), 83 merges, 75 takeovers, 3 lead changes. check.
 Gate: 1080x1920 h264 60 fps, AAC 48 kHz, 18.58 s; -13.7 LUFS, TP -7.1 dBTP; 4 kHz band -48.4 LUFS (34.7 dB under); first/last frame not black and matching (luma 30.2/30.1, mean diff 5.2); pyspellchecker clean; safe zones clear (panel 70-930, jar floor ~1436 at the 8 % punch-in, walls 90-916).
 Caption: Game 12 ⏱ BLUE won Game 11. Same numbers merge, the newest color takes it. Pick a face, then guess the second the 👑 appears 👇 Follow for Game 13 #satisfying #physics #simulation #oddlysatisfying
 Title: Game 12 ⏱ Pick a face! Who steals the 👑? Guess the second 👇
+Review v1 (full 18.58 s cut): 7.0 (hook 6, polish 7, clarity 7, pacing 7, payoff 8), LOGIC PASS (panel = jar at 0 / 9.3 / 12.6 / 15.3 / 17 s; YELLOW's 64 took GREEN's 32 at 9.1 s; RED newer parent; 'stolen from YELLOW' and '👑 at 15.1 s' correct).
+Fixed before scheduling (small, defects only): the hard-cut last frame now draws the frame-0 leader box (first/last frame diff 5.2 -> 0.46); 'closest' line names all tied rivals ("RED + BLUE have 16 · who gets 64? 😬").
+Reviewer fixes left for E Game 13:
+(1) call out EVERY big steal, not just the last: "YELLOW steals GREEN's 32 → 64!" at the first 64 (today the f64 line only says "hits 64"), and fast climbs (GREEN 4 -> 32 in 0.6 s) get a line; EARLY lines must not linger over newer events.
+(2) make the punch-in visible: PUNCH 15-20 (today 8 % reads as ~5 %); move the big "Who steals the 👑?" so it does not cover falling balls.
+(3) faces: the losing balls switch to sad on the king frame (a yellow 32 kept ^ ^ eyes for ~0.5 s after the 👑); frame-0 balls should not show X eyes (pick a calm frame or force calm eyes in the first 1.2 s).
+(4) pull the jar right edge / panel 10-20 px inside x=930 and the floor above y=1440 at the punch-in.
