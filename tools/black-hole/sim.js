@@ -60,4 +60,6 @@ Object.assign(res,{N,CX,CY,R,HT,RB,RH0,RH1,TG,GM0,GK,S,ffps:FPS,RHstop:RHt(res.e
  while(ts<end){tm.push(+ts.toFixed(4));const tg=(ts>=s0&&ts<s1)?SP:1;sp+=(tg-sp)*Math.min(1,(1/VF)/.12);ts+=sp/VF}
  res.tmap=tm;console.log('video dur',(tm.length/VF).toFixed(2),'final eat at video t',(tm.findIndex(v=>v>=res.endT)/VF).toFixed(2))}
 if(process.env.GAME){res.game=+process.env.GAME;res.prevWin=process.env.PREVWIN||''}
+// 27 Dec (G6 review fixes, opt-in): LOOPX=1 whole-frame loop cross-fade (no early text fade), STATFADE=1 stats row fades before the follow pill, XCOL=1 X marks in the eaten ball's color, PANELY=<y> panel top
+res.loopx=+(process.env.LOOPX||0);res.statfade=+(process.env.STATFADE||0);res.xcol=+(process.env.XCOL||0);res.panelY=+(process.env.PANELY||0);res.champ=+(process.env.CHAMP||0);if(process.env.FOLLOWTEXT)res.followText=process.env.FOLLOWTEXT;
 fs.writeFileSync(OUT,'window.DATA='+JSON.stringify(res)+';\n');
