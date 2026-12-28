@@ -14,7 +14,10 @@ const KF0=D.frames.findIndex(F=>F.some(q=>q[0]===D.king.id)),ETD=D.kfix&&KF0>=0?
 const label=k=>k>=TOP?'👑':String(2**(k+1));
 const H0=(()=>{const h=[-1,-1,-1,-1];for(const q of D.frames[Math.min(D.frames.length-1,Math.floor(D.tmap[0]*D.fps))])h[q[1]]=Math.max(h[q[1]],q[2]);return h})(),merges=D.events.filter(e=>e.type==='merge'),CH=(()=>{const out=[],got=new Set();for(const e of D.events.filter(e=>e.type==='merge')){if(e.k===D.TOP-2&&!got.has(e.c)){if(got.size>0)out.push(e);got.add(e.c)}}return out})(),drops=D.events.filter(e=>e.type==='drop'),mergedIds=new Set(merges.map(e=>e.id));
 const EARLYL=(()=>{if(!D.early)return[];const out=[];for(const e of merges){if(e.from===e.c||e.k<3)continue;const v=D.tmap.findIndex(q=>q>=e.t)/(D.vfps||60);if(v<.8||v>4.6)continue;if(out.length&&v-out[out.length-1].v<1.2)continue;out.push({...e,v})}return out})();
-const SMW=D.winx?812:840;
+const SMW=D.safem?780:D.winx?812:840;
+// STEALS (Game 12 review): every big takeover (newest color makes 32 or 64 from another color's ball) gets a line, after the opening rules; 1.2 s each, newest wins
+const STLnow=(TV,t)=>{const lm=(merges.filter(z=>z.t<=t&&z.k>=3).pop()||{t:0}).t,e=STL.filter(e=>TV>=e.v&&TV-e.v<1.3).pop();return e&&e.t>=lm-.9?e:null};// a steal line gives way to a newer 16+ merge after 0.9 s
+const STL=(()=>{if(!D.steals)return[];const out=[];for(const e of merges){if(e.from===e.c||e.k<D.TOP-2||e.k>=D.TOP)continue;const v=D.tmap.findIndex(q=>q>=e.t)/(D.vfps||60);if(v<0)continue;out.push({...e,v})}return out})();
 function countAt(arr,t){let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m].t<=t)lo=m+1;else hi=m}return lo}
 const CLK=tv0=>D.clock?` · ⏱ ${tv0.toFixed(1)} s`:'';
 const EMO=/(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)/u;
@@ -49,7 +52,7 @@ function draw(tv){
  const ZM=D.zoom||0,ZS=D.zs||1.7,zf=ZM?1+ZM*(t<ET?ease((t-(ET-ZS))/ZS):1-ease((er-1.3)/0.9)):1,ZY=D.zy||1030;
  // PUNCH (Game 12 review): camera starts pushed in on the faces at the jar floor and eases out over 1.1 s; it pushes back in over the last 0.35 s (loop seam)
  const PU=(D.punch||0)/100,pz=PU?1+PU*Math.max(1-ease(tv/1.1),ease((tv-(DUR-.35))/.3)):1;
- x.save();if(pz!==1){x.translate(CX,1290);x.scale(pz,pz);x.translate(-CX,-1290)}if(zf!==1){x.translate(CX,ZY);x.scale(zf,zf);x.translate(-CX,-ZY)}
+ x.save();const PY_=D.punchy||1290;if(pz!==1){x.translate(CX,PY_);x.scale(pz,pz);x.translate(-CX,-PY_)}if(zf!==1){x.translate(CX,ZY);x.scale(zf,zf);x.translate(-CX,-ZY)}
  // jar: neon walls + floor
  x.save();const jg=x.createLinearGradient(0,JT,0,FL);jg.addColorStop(0,'rgba(120,60,200,0)');jg.addColorStop(1,'rgba(120,60,200,.16)');x.fillStyle=jg;x.fillRect(XL,JT,XR-XL,FL-JT);x.restore();
  seg(XL-4,640,XL-4,FL+4,8,`hsl(${HUE},95%,64%)`,20);seg(XR+4,640,XR+4,FL+4,8,`hsl(${HUE},95%,64%)`,20);seg(XL-4,FL+6,XR+4,FL+6,8,`hsl(${HUE},95%,64%)`,20);
@@ -59,6 +62,7 @@ function draw(tv){
   const nx=drops[countAt(drops,t)];if(nx&&er<0){ball(dxp,DY_(),15,nx.c,nx.k,.95*outA,0,0)}
   const n0=drops[countAt(drops,D.tmap[0])];if(n0&&lb>0)ball(dxp,DY_(),15,n0.c,n0.k,.95*lb,0,0)}
  function DY_(){return 647}
+ const HB=D.hookbehind&&!(D.hookbehind>=2&&(tv<.5||tv>DUR-.4));if(HB)hookDraw(true);
  // balls
  const king=D.king,hold=[-1,-1,-1,-1];let kb=null;
  for(const a of F0){const b=F1.get(a[0])||a,bx=a[3]+(b[3]-a[3])*u,by=a[4]+(b[4]-a[4])*u,born=a[5],mg=mergedIds.has(a[0]),r=rAt(a[2],born,t,mg);hold[a[1]]=Math.max(hold[a[1]],a[2]);
@@ -81,11 +85,12 @@ function draw(tv){
  if(er>=0&&er<2.4&&kb){x.save();x.beginPath();x.rect(XL,640,XR-XL,FL-634);x.clip();for(let i=0;i<80;i++){const an=i*2.39996,sp=380+420*((i*53)%17)/16,R1=D.conf?kb[2]*1.05:0,px=kb[0]+Math.cos(an)*(R1+sp*er),py=kb[1]+Math.sin(an)*(R1+sp*er)*.8+600*er*er;
    x.globalAlpha=Math.max(0,1-er/2.4)*outA;x.fillStyle=i%3===0?'#fff':i%3===1?'#ffd23f':col(WIN,64);x.save();x.translate(px,py);x.rotate(i+er*6);x.fillRect(-7,-4,14,8);x.restore()}x.restore()}}
  x.restore();
- if(D.hookbig&&(tv<1.75||tv>DUR-.4)){const ha=tv<1.75?1-ease((tv-1.35)/.4):ease((tv-(DUR-.35))/.3),hs=tv<1.75?1+.25*Math.exp(-tv*6):1.25;txt('Who steals',930,96*hs,'#fff',ha,CX,720);txt('the 👑?',1050,110*hs,'#ffd23f',ha,CX,720)}
+ function hookDraw(sc){if(!(D.hookbig&&(tv<1.75||tv>DUR-.4)))return;x.save();if(sc)x.setTransform(1,0,0,1,0,0);{const ha=tv<1.75?1-ease((tv-1.35)/.4):D.hookbehind>=2?ease((tv-(DUR-.2))/.17):ease((tv-(DUR-.35))/.3),hs=tv<1.75?1+.25*Math.exp(-tv*6):1.25;txt('Who steals',930,96*hs,'#fff',ha,CX,720);txt('the 👑?',1050,110*hs,'#ffd23f',ha,CX,720)}x.restore()}
+ if(!HB)hookDraw(false);
  if(er>=0&&er<.25){x.fillStyle=`rgba(255,240,200,${.06*(1-er/.25)})`;x.fillRect(0,0,W,H)}
  const vg=x.createRadialGradient(W/2,H*.5,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=vg;x.fillRect(0,0,W,H);
  // top panel: hook + rule + live "biggest number each color holds"
- x.save();x.fillStyle='rgba(8,8,30,.84)';x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;x.beginPath();x.roundRect(70,322,860,300,30);x.fill();x.stroke();x.restore();
+ x.save();x.fillStyle='rgba(8,8,30,.84)';x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;x.beginPath();if(D.safem)x.roundRect(92,D.safem>=2?334:322,816,D.safem>=2?286:300,30);else x.roundRect(70,322,860,300,30);x.fill();x.stroke();x.restore();
  const m=Math.max(...hold),ls=hold.map((v,i)=>v===m&&m>=0?i:-1).filter(i=>i>=0),lead=ls.length===1?ls[0]:-1,tieTop=ls.length>1&&m>=TOP-1?ls:[];
  const tops=F0.filter(a=>a[2]===TOP-1),duel=[...new Set(tops.map(a=>a[1]))];
  const chNow=CH.filter(e=>t>=e.t&&t-e.t<1.4).pop(),first64=merges.find(e=>e.k===TOP-1),f64=first64&&t>=first64.t&&t-first64.t<1.6&&duel.length<2;
@@ -94,6 +99,7 @@ function draw(tv){
  function panelText(st,al){if(al<=0)return;const E=st?-1:er,HO=st?H0:hold,LD=st?(D.loopcut?(()=>{const m0=Math.max(...H0),l0=H0.map((v,i)=>v===m0&&m0>=0?i:-1).filter(i=>i>=0);return l0.length===1?l0[0]:-1})():-1):lead,TV=st?0:tv;
   if(E<0){txt(D.faces?`Game ${GAME} · Pick a face 👇`:`Game ${GAME} · Pick a color 👇`,385,56*(1+.18*Math.exp(-TV*7)),'#fff',al);
    if(!st&&duel.length>=2)txt('TWO 64s! Who makes the 👑?'+(D.clock?CLK(TV):' 👀'),437,38*(1+.05*Math.sin(t*14)),'#ffd23f',al);
+   else if(!st&&D.steals&&STLnow(TV,t)){const e=STLnow(TV,t);txt(`${NAMES[e.c]} steals ${NAMES[e.from]}'s ${2**e.k} → ${2**(e.k+1)}!`+(e.k===TOP-1&&first64&&e.id===first64.id?' 👀':' 😱')+CLK(TV),437,38*(1+.12*Math.exp(-(TV-e.v)*6)),col(e.c,72),al,500,SMW)}
    else if(!st&&f64)txt(`${NAMES[first64.c]} hits 64! 👀 64 + 64 = 👑`+CLK(TV),437,38*(1+.12*Math.exp(-(t-first64.t)*6)),'#ffd23f',al);
    else if(!st&&chNow)txt(`${NAMES[chNow.c]} makes 32 too! 👀`+CLK(TV),437,38*(1+.12*Math.exp(-(t-chNow.t)*6)),col(chNow.c,72),al);
    else if(!st&&EARLYL.some(e=>TV>=e.v&&TV-e.v<1.15)){const e=EARLYL.filter(e=>TV>=e.v&&TV-e.v<1.15).pop();txt(`${NAMES[e.c]} takes ${NAMES[e.from]}'s ${2**e.k} → ${2**(e.k+1)}! 👀`,437,38*(1+.12*Math.exp(-(TV-e.v)*6)),col(e.c,72),al,500,SMW)}
@@ -109,9 +115,9 @@ function draw(tv){
   else{const s=1+.22*Math.exp(-E*5);txt(NAMES[WIN]+' TAKES THE 👑!',390,60*s,'#ffd23f',al);const W1=D.king.lose!==WIN?`64 + 64 = 👑 · stolen from ${NAMES[D.king.lose]}!`:'64 + 64 = 👑',W2=D.clock?`👑 at ${EVT.toFixed(1)} s · did you guess it? 💬`:'Did your color win? 💬';
    if(D.winx){const xf=ease((E-1.6)/.12);txt(W1,446,38,'#fff',al*(1-xf),500,SMW);txt(W2,446,38,'#fff',al*xf,500,SMW)}
    else txt(E>=1.6?W2:W1,446,38,'#fff',al*(E>=1.6?ease((E-1.6)/.35):1))}
-  for(let i=0;i<4;i++){const cx0=175+i*217,isT=!st&&E<0&&tieTop.includes(i),isL=E<0?(LD===i||isT):i===WIN,pulse=!st&&f64&&i===first64.c?.5+.5*Math.sin(t*16):(!st&&D.callout>=2&&E<0&&m===TOP-1&&duel.length<2&&i!==LD&&HO[i]===TOP-2&&TV>=4.2)?.35+.35*Math.sin(t*9):0;
-   x.save();x.globalAlpha=al;if(isL||pulse){x.strokeStyle=`rgba(255,210,63,${isT?.6+.35*Math.sin(t*9):isL?.95:pulse})`;x.shadowColor='#ffd23f';x.shadowBlur=14;x.lineWidth=4;x.beginPath();x.roundRect(cx0-98,470,196,136,22);x.stroke()}x.restore();
-   const pp=D.punch?cl((TV-.12-.14*i)/.38):0,ps=1+.28*Math.sin(Math.PI*pp);txt(NAMES[i],514,30*ps,col(i,72),al,cx0,170);
+  for(let i=0;i<4;i++){const cx0=D.safem?194+i*204:175+i*217,CW=D.safem?186:196,isT=!st&&E<0&&tieTop.includes(i),isL=E<0?(LD===i||isT):i===WIN,pulse=!st&&f64&&i===first64.c?.5+.5*Math.sin(t*16):(!st&&D.callout>=2&&E<0&&m===TOP-1&&duel.length<2&&i!==LD&&HO[i]===TOP-2&&TV>=4.2)?.35+.35*Math.sin(t*9):0;
+   x.save();x.globalAlpha=al;if(isL||pulse){x.strokeStyle=`rgba(255,210,63,${isT?.6+.35*Math.sin(t*9):isL?.95:pulse})`;x.shadowColor='#ffd23f';x.shadowBlur=14;x.lineWidth=4;x.beginPath();x.roundRect(cx0-CW/2,470,CW,136,22);x.stroke()}x.restore();
+   const pp=D.punch?cl((TV-.12-.14*i)/.38):0,ps=1+.28*Math.sin(Math.PI*pp);txt(NAMES[i],514,30*ps,col(i,72),al,cx0,D.safem?160:170);
    const hv=E>=0&&i===WIN?TOP:HO[i];txt(hv<0?'–':label(hv),588,(hv>=TOP?58:56)*ps,'#fff',al,cx0,180)}}
  panelText(false,1-lf);panelText(true,lf);
  // FOLLOW CALL: small pill over the jar for the last FOLLOWS seconds, then the loop cuts back to frame 0
