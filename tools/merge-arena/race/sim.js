@@ -85,10 +85,10 @@ const f64ok=r=>{const m64=r.events.filter(e=>e.type==='merge'&&e.k===r.TOP-1);if
 const LATE64=+process.env.LATE64||0;const late64ok=r=>{if(!LATE64)return true;const km=r.events.find(e=>e.type==='merge'&&e.k===r.TOP);return !r.events.some(e=>e.type==='merge'&&e.k===r.TOP-1&&e.t>r.endT-LATE64&&!km.pa.includes(e.id))};
 const early=r=>!EK||r.events.some(e=>e.type==='merge'&&e.from!==e.c&&e.k>=EK&&e.t>=PRE_+.8&&e.t<=PRE_+EW_);
 const NS=+process.env.NS||600;for(let s=SEED;s<SEED+NS;s++){const r=run(s,0);if(r.fail){log.push(s+':'+r.fail+(r.t?r.t.toFixed(1):''));continue}
- f64ok(r);log.push(s+':king'+r.endT.toFixed(1)+' f64 '+(r.f64||0).toFixed(1)+' one64 '+(r.one64||0).toFixed(1)+' win'+r.win+' lose'+r.king.lose+' ch'+r.changes+' step'+r.maxStep.toFixed(2)+' idle'+r.idle.toFixed(1));
+ f64ok(r);log.push(s+':king'+r.endT.toFixed(1)+' f64 '+(r.f64||0).toFixed(1)+' one64 '+(r.one64||0).toFixed(1)+' win'+r.win+' lose'+r.king.lose+' ch'+r.changes+' step'+r.maxStep.toFixed(2)+' idle'+r.idle.toFixed(1)+(process.env.DIAG?' early'+(+early(r))+' late'+(+late64ok(r)):''));
  const ok=r.endT>MIN&&r.endT<MAX&&r.changes>=(+process.env.LEADMIN||2)&&r.second>=TOP-(+process.env.CLOSE||1)&&r.maxStep<.25&&(process.env.WINEX||'').split(',').indexOf(String(r.win))<0&&r.idle<(+process.env.IDLE||99)&&early(r)&&f64ok(r)&&late64ok(r);
  if(ok){const r2=run(s,1);if(r2.tunnel===0&&r2.maxPen<4){res=r2;break}log.push(s+':ccd tunnel '+r2.tunnel+' pen '+r2.maxPen.toFixed(1)+' at '+JSON.stringify(r2.penAt))}}
-if(!res){console.log(log.slice(-40).join('\n'));process.exit(1)}
+if(!res){console.log(log.slice(process.env.DIAG?0:-40).join('\n'));process.exit(1)}
 if(res)f64ok(res);
 console.log('seed',res.seed,'winner',res.win,'best',res.best.join('/'),'second',res.second,'leadChanges',res.changes,'king at',res.endT.toFixed(2),'drops',res.drops,
  'merges',res.events.filter(e=>e.type==='merge').length,'maxPen',res.maxPen.toFixed(2),'maxStep/r',res.maxStep.toFixed(3),'tunnel',res.tunnel,'idle',res.idle.toFixed(2),'first64',(res.f64||0).toFixed(2),'one64',(res.one64||0).toFixed(2),'tried',log.length);
