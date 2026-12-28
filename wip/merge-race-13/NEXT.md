@@ -22,3 +22,10 @@ Result: 97 drops (24/25/24/24), 80 merges, 69 takeovers, 4 lead changes. check.j
 Gate: 1080x1920 h264 60 fps, AAC 48 kHz, 16.88 s; -13.7 LUFS, TP -7.0 dBTP; 4 kHz band -47.9 LUFS (34.2 dB under); first/last frame match (luma 29.7/29.7, diff 0.44); pyspellchecker clean; safe zones clear (walls 81-919 at the punch-in, 131-868 after; floor <= 1438; panel 92-908, top 334).
 Caption: Game 13 ⏱ RED won Game 12. Same numbers merge, the newest color takes it. Pick a face, then guess the second the 👑 appears 👇 Follow for Game 14 #satisfying #physics #simulation #oddlysatisfying
 Title: Game 13 ⏱ Pick a face! Who steals the 👑? Guess the second 👇
+Review v1 (seed 14385, BLUE): 7.0 (hook 7, polish 7, clarity 6, pacing 8, payoff 7), borderline LOGIC FAIL: GREEN made a fresh 64 in the 👑 sub-step (loser still holds a 64 after "stolen from GREEN") -> KSTOP + LATE64 + new seed; also fixed: hook covered on frame 0, panel top on the 320 line, losers' sad eyes late, faint hook under the follow pill.
+Review v2 (seed 21420, final): 7.6 (hook 7, polish 7, clarity 8, pacing 8, payoff 8), LOGIC PASS (panel = jar at 7.45 / 10 / 13.58-13.75 s; callouts match; YELLOW newer 64, 'stolen from RED' and '👑 at 13.7 s' correct; no merge after the 👑).
+Scheduled: 30 Dec 2026 17:00 Europe/London, Metricool 489584012 PENDING.
+Reviewer fixes left for E Game 14:
+(1) the dropper's held ball shows through the see-through panel at the punch-in (frame 0 it sits on YELLOW's chip): hide the held ball while the dropper is under the panel, or make the panel opaque there.
+(2) loop seam: fade the panel with the jar instead of the hard LOOPCUT snap, and fade the follow pill fully out before the hook fades in (hook and pill ghost over each other at 16.7-16.8 s).
+(3) every loser sad on the 👑 frame (a red 8 near the top kept wide eyes at 13.75 s: probably the scared channel overriding; clear S/A too), and keep balls off the hook text 0.5-1.75 s (or a soft dark plate behind it).
