@@ -9,7 +9,7 @@ const ev=[];for(const e of D.events)if(e.type==='bump'&&e.t<ET&&e.v>260){const v
 ev.push({t:ET,b:0,type:'out'});ev.push({t:ET+.05,b:D.catcher+1,type:'win'});
 const pitch=[1.16,...[...Array(NC)].map((_,k)=>.84+.1*k/(NC-1))];
 D.faces=planFaces({ffps:FF,nFrames:FR.length,n:N,seed:D.seed,events:ev,pitch,sense:(f,i)=>{const F=FR[f],t=(f+1)/FF,rx=F[0],ry=F[1];
-  if(i===0){let g=1e9,lx=0,ly=1;for(let k=0;k<NC;k++)if(F[4+3*k]){const dx=F[2+3*k]-rx,dy=F[3+3*k]-ry,d=Math.hypot(dx,dy)-D.RR-D.RC;if(d<g){g=d;lx=dx;ly=dy}}
+  if(i===0){let g=1e9,lx=0,ly=1;/* 29 Dec (COMING): before #1 enters the runner looks up at the waiting studs, a little scared */if(D.coming&&t<D.T0)return{threat:.45,lx:0,ly:-1};for(let k=0;k<NC;k++)if(F[4+3*k]){const dx=F[2+3*k]-rx,dy=F[3+3*k]-ry,d=Math.hypot(dx,dy)-D.RR-D.RC;if(d<g){g=d;lx=dx;ly=dy}}
     return{threat:t<ET?cl(1-g/170):0,lx,ly}}
   const k=i-1;if(!F[4+3*k])return{threat:0};const dx=rx-F[2+3*k],dy=ry-F[3+3*k],d=Math.hypot(dx,dy);
   return{threat:0,chase:t<ET?.45+.55*cl(1-(d-D.RR-D.RC)/350):.5,lx:dx,ly:dy}}}); /* 19 Nov (Round 5 review): the 9 losers stay angry after the catch */

@@ -5,7 +5,7 @@
 // Scripted steering (no AI training). Fixed timestep 600 Hz (10 sub-steps per 60 fps frame) + swept (continuous) checks every sub-step:
 // runner-chaser contact time is found exactly inside the sub-step; chaser-chaser pass-throughs and wall escapes are counted as tunnel (must be 0).
 // frames[k] = state at sim time (k+1)/60: [rx,ry, then per chaser x,y,on(0/1)].
-// node sim.js <out.js> [seed]  env: ENT T0 VR VC AR AC TIRE CGROW MINT MAXT MINCLOSE TAIL SEP SEPR SEPNEAR
+// node sim.js <out.js> [seed]  env (renderer opt-ins: RECARC COMING COMINGTEXT PF2 PANELH ROWY): ENT T0 VR VC AR AC TIRE CGROW MINT MAXT MINCLOSE TAIL SEP SEPR SEPNEAR
 // SEP>0: chasers also push their steering away from chasers within SEPR px (weaker within SEPNEAR px of the runner) -> they spread out and come from several sides.
 const fs=require('fs');const OUT=process.argv[2]||'data.js',SEED=+process.argv[3]||1;
 const FPS=60,SUB=10,DT=1/(FPS*SUB),CX=+process.env.CX||500,CY=+process.env.CY||1030,R=+process.env.R||400,HT=9,RR=+process.env.RR||30,RC=+process.env.RC||27,NC=10;
@@ -93,5 +93,5 @@ if(!res){console.log(log.slice(-15).join('\n'));process.exit(1)}
 console.log('seed',res.seed,'catch',res.endT.toFixed(2),'by #'+(res.catcher+1),'close',res.events.filter(e=>e.type==='close').length,'bumps',res.events.filter(e=>e.type==='bump').length,'walls',res.events.filter(e=>e.type==='wall').length,'maxPen',res.maxPen.toFixed(2),'maxStep/r',res.maxStep.toFixed(3),'tunnel',res.tunnel,'tried',log.length);
 {const SP=E('SLOW',.35),s0=res.endT-E('S0',.9),s1=res.endT+E('S1',.4),end=res.frames.length/60-.02,VF=60;res.vfps=VF;const tm=[];let ts=0,sp=1;while(ts<end){tm.push(+ts.toFixed(4));const tg=(ts>=s0&&ts<s1)?SP:1;sp+=(tg-sp)*Math.min(1,(1/VF)/.12);ts+=sp/VF}
  res.tmap=tm;console.log('video frames',tm.length,'dur',(tm.length/VF).toFixed(2),'catch at video t',(tm.findIndex(v=>v>=res.endT)/VF).toFixed(2))}
-if(process.env.FOLLOWTEXT)res.followText=process.env.FOLLOWTEXT;if(process.env.PREV){res.prev=+process.env.PREV;res.round=+process.env.ROUND||2}res.tire=TIRE;res.cgrow=CGROW;res.vc0=VC;res.vr=VR;
+if(process.env.FOLLOWTEXT)res.followText=process.env.FOLLOWTEXT;if(process.env.PREV){res.prev=+process.env.PREV;res.round=+process.env.ROUND||2}res.tire=TIRE;/* 29 Dec (R9 review): opt-in renderer flags */if(process.env.RECARC)res.recArc=1;if(process.env.COMING)res.coming=1;if(process.env.COMINGTEXT)res.comingText=process.env.COMINGTEXT;if(process.env.PF2)res.pf2=1;if(process.env.PANELH)res.panelH=+process.env.PANELH;if(process.env.ROWY)res.rowY=+process.env.ROWY;res.cgrow=CGROW;res.vc0=VC;res.vr=VR;
 fs.writeFileSync(OUT,'window.DATA='+JSON.stringify(res)+';\n');
