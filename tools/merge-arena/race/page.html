@@ -92,7 +92,7 @@ function draw(tv){
  if(er>=0&&er<.25){x.fillStyle=`rgba(255,240,200,${.06*(1-er/.25)})`;x.fillRect(0,0,W,H)}
  const vg=x.createRadialGradient(W/2,H*.5,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=vg;x.fillRect(0,0,W,H);
  // top panel: hook + rule + live "biggest number each color holds"
- x.save();x.fillStyle='rgba(8,8,30,.84)';x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;x.beginPath();if(D.safem)x.roundRect(92,D.safem>=2?334:322,816,D.safem>=2?286:300,30);else x.roundRect(70,322,860,300,30);x.fill();x.stroke();x.restore();
+ x.save();x.fillStyle=`rgba(8,8,30,${D.panelop?.84+.14*cl((pz-1)/.02):.84})`;x.strokeStyle='rgba(255,255,255,.35)';/* PANELOP (Game 14 review): opaque panel while the punch-in pushes jar balls under it */x.lineWidth=3;x.beginPath();if(D.safem)x.roundRect(92,D.safem>=2?334:322,816,D.safem>=2?286:300,30);else x.roundRect(70,322,860,300,30);x.fill();x.stroke();x.restore();
  const m=Math.max(...hold),ls=hold.map((v,i)=>v===m&&m>=0?i:-1).filter(i=>i>=0),lead=ls.length===1?ls[0]:-1,tieTop=ls.length>1&&m>=TOP-1?ls:[];
  const tops=F0.filter(a=>a[2]===TOP-1),duel=[...new Set(tops.map(a=>a[1]))];
  const chNow=CH.filter(e=>t>=e.t&&t-e.t<1.4).pop(),first64=merges.find(e=>e.k===TOP-1),f64=first64&&t>=first64.t&&t-first64.t<1.6&&duel.length<2;
