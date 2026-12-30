@@ -59,10 +59,11 @@ function draw(tv){
  // dropper with the next ball inside it (position from the sim's dropper rule; next drop = next 'drop' event)
  {const dpos=tt=>{const uu=((tt/D.P+D.ph)%1+1)%1;return CX+D.AMP*(uu<.5?4*uu-1:3-4*uu)},lb=ease((tv-(DUR-.35))/.3),dxp=dpos(t)+(dpos(D.tmap[0])-dpos(t))*lb;x.save();x.fillStyle='rgba(8,8,30,.9)';x.strokeStyle=`hsl(${HUE},95%,72%)`;x.shadowColor=`hsl(${HUE},100%,65%)`;x.shadowBlur=14;x.lineWidth=4;
   x.beginPath();x.roundRect(dxp-40,634,80,26,10);x.fill();x.stroke();x.restore();
-  const nx=drops[countAt(drops,t)];if(nx&&er<0){ball(dxp,DY_(),15,nx.c,nx.k,.95*outA,0,0)}
-  const n0=drops[countAt(drops,D.tmap[0])];if(n0&&lb>0)ball(dxp,DY_(),15,n0.c,n0.k,.95*lb,0,0)}
+  const hh=D.hideheld?cl((PY_+(DY_()-PY_)*pz-(D.safem>=2?634:636))/24):1;// HIDEHELD (Game 13 review): screen y of the held ball under the panel -> hidden
+  const nx=drops[countAt(drops,t)];if(nx&&er<0&&hh>0){ball(dxp,DY_(),15,nx.c,nx.k,.95*outA*hh,0,0)}
+  const n0=drops[countAt(drops,D.tmap[0])];if(n0&&lb>0&&hh>0)ball(dxp,DY_(),15,n0.c,n0.k,.95*lb*hh,0,0)}
  function DY_(){return 647}
- const HB=D.hookbehind&&!(D.hookbehind>=2&&(tv<.5||tv>DUR-.4));if(HB)hookDraw(true);
+ const HB=!D.hookplate&&D.hookbehind&&!(D.hookbehind>=2&&(tv<.5||tv>DUR-.4));if(HB)hookDraw(true);
  // balls
  const king=D.king,hold=[-1,-1,-1,-1];let kb=null;
  for(const a of F0){const b=F1.get(a[0])||a,bx=a[3]+(b[3]-a[3])*u,by=a[4]+(b[4]-a[4])*u,born=a[5],mg=mergedIds.has(a[0]),r=rAt(a[2],born,t,mg);hold[a[1]]=Math.max(hold[a[1]],a[2]);
@@ -85,7 +86,8 @@ function draw(tv){
  if(er>=0&&er<2.4&&kb){x.save();x.beginPath();x.rect(XL,640,XR-XL,FL-634);x.clip();for(let i=0;i<80;i++){const an=i*2.39996,sp=380+420*((i*53)%17)/16,R1=D.conf?kb[2]*1.05:0,px=kb[0]+Math.cos(an)*(R1+sp*er),py=kb[1]+Math.sin(an)*(R1+sp*er)*.8+600*er*er;
    x.globalAlpha=Math.max(0,1-er/2.4)*outA;x.fillStyle=i%3===0?'#fff':i%3===1?'#ffd23f':col(WIN,64);x.save();x.translate(px,py);x.rotate(i+er*6);x.fillRect(-7,-4,14,8);x.restore()}x.restore()}}
  x.restore();
- function hookDraw(sc){if(!(D.hookbig&&(tv<1.75||tv>DUR-.4)))return;x.save();if(sc)x.setTransform(1,0,0,1,0,0);{const ha=tv<1.75?1-ease((tv-1.35)/.4):D.hookbehind>=2?ease((tv-(DUR-.2))/.17):ease((tv-(DUR-.35))/.3),hs=tv<1.75?1+.25*Math.exp(-tv*6):1.25;txt('Who steals',930,96*hs,'#fff',ha,CX,720);txt('the 👑?',1050,110*hs,'#ffd23f',ha,CX,720)}x.restore()}
+ function hookDraw(sc){if(!(D.hookbig&&(tv<1.75||tv>DUR-.4)))return;x.save();if(sc)x.setTransform(1,0,0,1,0,0);{const ha=tv<1.75?1-ease((tv-1.35)/.4):D.seam?ease((tv-(DUR-.25))/.2):D.hookbehind>=2?ease((tv-(DUR-.2))/.17):ease((tv-(DUR-.35))/.3),hs=tv<1.75?1+.25*Math.exp(-tv*6):1.25;
+  if(D.hookplate&&ha>0){x.save();x.globalAlpha=ha;const pg=x.createRadialGradient(CX,1000,40,CX,1000,420);pg.addColorStop(0,'rgba(6,4,20,.62)');pg.addColorStop(.62,'rgba(6,4,20,.45)');pg.addColorStop(1,'rgba(6,4,20,0)');x.fillStyle=pg;x.save();x.translate(CX,1000);x.scale(1,.42);x.translate(-CX,-1000);x.beginPath();x.arc(CX,1000,420,0,7);x.fill();x.restore();x.restore()}txt('Who steals',930,96*hs,'#fff',ha,CX,720);txt('the 👑?',1050,110*hs,'#ffd23f',ha,CX,720)}x.restore()}
  if(!HB)hookDraw(false);
  if(er>=0&&er<.25){x.fillStyle=`rgba(255,240,200,${.06*(1-er/.25)})`;x.fillRect(0,0,W,H)}
  const vg=x.createRadialGradient(W/2,H*.5,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=vg;x.fillRect(0,0,W,H);
@@ -95,7 +97,7 @@ function draw(tv){
  const tops=F0.filter(a=>a[2]===TOP-1),duel=[...new Set(tops.map(a=>a[1]))];
  const chNow=CH.filter(e=>t>=e.t&&t-e.t<1.4).pop(),first64=merges.find(e=>e.k===TOP-1),f64=first64&&t>=first64.t&&t-first64.t<1.6&&duel.length<2;
  // panel texts; in the last 0.35 s the panel cross-fades back to its frame-0 state so the loop seam matches (review 11 Nov)
- const lf=D.loopcut?(tv>=DUR-1.5/VF?1:0):ease((tv-(DUR-.35))/.3);
+ const lf=D.loopcut?(tv>=DUR-1.5/VF?1:0):ease((tv-(DUR-.35))/.3),lfo=D.seam?1-ease((tv-(DUR-.36))/.16):1-lf,lfi=D.seam?ease((tv-(DUR-.19))/.15):lf;
  function panelText(st,al){if(al<=0)return;const E=st?-1:er,HO=st?H0:hold,LD=st?(D.loopcut?(()=>{const m0=Math.max(...H0),l0=H0.map((v,i)=>v===m0&&m0>=0?i:-1).filter(i=>i>=0);return l0.length===1?l0[0]:-1})():-1):lead,TV=st?0:tv;
   if(E<0){txt(D.faces?`Game ${GAME} · Pick a face 👇`:`Game ${GAME} · Pick a color 👇`,385,56*(1+.18*Math.exp(-TV*7)),'#fff',al);
    if(!st&&duel.length>=2)txt('TWO 64s! Who makes the 👑?'+(D.clock?CLK(TV):' 👀'),437,38*(1+.05*Math.sin(t*14)),'#ffd23f',al);
@@ -119,9 +121,9 @@ function draw(tv){
    x.save();x.globalAlpha=al;if(isL||pulse){x.strokeStyle=`rgba(255,210,63,${isT?.6+.35*Math.sin(t*9):isL?.95:pulse})`;x.shadowColor='#ffd23f';x.shadowBlur=14;x.lineWidth=4;x.beginPath();x.roundRect(cx0-CW/2,470,CW,136,22);x.stroke()}x.restore();
    const pp=D.punch?cl((TV-.12-.14*i)/.38):0,ps=1+.28*Math.sin(Math.PI*pp);txt(NAMES[i],514,30*ps,col(i,72),al,cx0,D.safem?160:170);
    const hv=E>=0&&i===WIN?TOP:HO[i];txt(hv<0?'–':label(hv),588,(hv>=TOP?58:56)*ps,'#fff',al,cx0,180)}}
- panelText(false,1-lf);panelText(true,lf);
+ panelText(false,lfo);panelText(true,lfi);
  // FOLLOW CALL: small pill over the jar for the last FOLLOWS seconds, then the loop cuts back to frame 0
- {const FS=D.follows||2.0,P2=D.pill>=2,PF=P2?.3:D.pillfix?.62:.35,fa=ease((tv-(DUR-FS))/.15)*(1-ease((tv-(DUR-PF))/(P2?.25:D.pillfix?.26:.3)));if(fa>0){const PY=PILLY_A||D.pilly||1040;x.save();x.globalAlpha=(D.pillauto?.6:D.pillfix?.45:.62)*fa;x.fillStyle='#05030c';x.fillRect(XL,640,XR-XL,FL-640+14);x.restore();x.save();x.globalAlpha=fa;x.fillStyle=P2?'#ffd23f':'rgba(8,8,30,.88)';x.strokeStyle=P2?'#fff6d0':'rgba(255,210,63,.7)';x.lineWidth=P2?4:3;if(P2){x.shadowColor='#ffd23f';x.shadowBlur=26}x.beginPath();x.roundRect(CX-330,PY-58,660,92,46);x.fill();x.stroke();x.restore();
+ {const FS=D.follows||2.0,P2=D.pill>=2,PF=D.seam?.52:P2?.3:D.pillfix?.62:.35,fa=ease((tv-(DUR-FS))/.15)*(1-ease((tv-(DUR-PF))/(D.seam?.22:P2?.25:D.pillfix?.26:.3)));if(fa>0){const PY=PILLY_A||D.pilly||1040;x.save();x.globalAlpha=(D.pillauto?.6:D.pillfix?.45:.62)*fa;x.fillStyle='#05030c';x.fillRect(XL,640,XR-XL,FL-640+14);x.restore();x.save();x.globalAlpha=fa;x.fillStyle=P2?'#ffd23f':'rgba(8,8,30,.88)';x.strokeStyle=P2?'#fff6d0':'rgba(255,210,63,.7)';x.lineWidth=P2?4:3;if(P2){x.shadowColor='#ffd23f';x.shadowBlur=26}x.beginPath();x.roundRect(CX-330,PY-58,660,92,46);x.fill();x.stroke();x.restore();
   if(P2){x.save();x.globalAlpha=fa;x.font='900 54px "DejaVu Sans",Arial,sans-serif';x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#1a0b2e';const ft=D.followText||'Follow → next one tomorrow';let fs=54;while(x.measureText(ft).width>600&&fs>30){fs-=2;x.font='900 '+fs+'px "DejaVu Sans",Arial,sans-serif'}x.fillText(ft,CX,PY+6);x.restore()}
   else txt(D.followText||'Follow → next one tomorrow',PY+6,D.pillfix?56:50,'#ffd23f',fa,CX,600)}}
  return c.toDataURL('image/jpeg',0.93)}

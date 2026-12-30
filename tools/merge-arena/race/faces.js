@@ -44,8 +44,8 @@ for(let i=0;i<N;i++){if(first[i]<0)continue;const a=pl.ch[i],n=a.length/7,k0=Mat
  // happy pulse right after a takeover merge (0.65 s), per-ball strength
  const m=mergeById.get(i);if(m&&m.from!==m.c&&m.t<KT){const amp=.8+.15*rnd();for(let k=k0;k<=k1;k++){const tt=k/sfps-m.t;if(tt<0||tt>.65)continue;const v=amp*Math.sin(Math.PI*Math.min(1,tt/.65))**.6;a[7*k+3]=Math.max(a[7*k+3],+v.toFixed(2))}}
  // after the king: winner-color balls happy, all other balls sad, each with its own delay
- if(i!==D.king.id&&i!==D.sadId){const q=D.frames[Math.min(NF-1,Math.round(KT*FPS)+2)].find(z=>z[0]===i);if(q){const dl=D.sadfast>=2?0:D.sadfast?.02+.1*rnd():.15+.5*rnd(),hap=q[1]===D.win;
-   for(let k=k0;k<=k1;k++){const tt=k/sfps-KT-dl+(D.sadfast>=2?.03:0);if(tt<0)continue;const v=Math.min(1,tt/(D.sadfast>=2?.04:D.sadfast?.15:.35))*(hap?.85:.75);if(D.sadfast&&!hap)a[7*k+3]=+(a[7*k+3]*(1-v)).toFixed(2);
+ if(i!==D.king.id&&(i!==D.sadId||D.sadfast>=3)){const q=D.frames[Math.min(NF-1,Math.round(KT*FPS)+2)].find(z=>z[0]===i);if(q){const dl=D.sadfast>=2?0:D.sadfast?.02+.1*rnd():.15+.5*rnd(),hap=q[1]===D.win;
+   for(let k=k0;k<=k1;k++){const tt=k/sfps-KT-dl+(D.sadfast>=2?.03:0);if(tt<0)continue;const v=Math.min(1,tt/(D.sadfast>=2?.04:D.sadfast?.15:.35))*(hap?.85:.75);if(D.sadfast&&!hap)a[7*k+3]=+(a[7*k+3]*(1-v)).toFixed(2);if(D.sadfast>=3){const cv=Math.min(1,tt/.04);for(const j of hap?[0,1,2]:[0,1,2,3])a[7*k+j]=+(a[7*k+j]*(1-cv)).toFixed(2)}
     a[7*k]=+(a[7*k]*(1-v)).toFixed(2);a[7*k+2]=+(a[7*k+2]*(1-v)).toFixed(2);if(hap)a[7*k+3]=Math.max(a[7*k+3],+v.toFixed(2));else a[7*k+4]=Math.max(a[7*k+4],+v.toFixed(2))}}}
  ch[i]=a.slice(7*k0,7*(k1+1));off[i]=k0;const t0=k0/sfps,t1=(k1+1)/sfps;blink[i]=pl.blink[i].filter(b=>b>=t0&&b<t1).map(b=>+(b-t0).toFixed(3))}
 // KHAPPY (Game 8 review): the king is happy from its first frame (no slow ramp): J up within 0.08 s, scared/hit/angry/sad cleared
