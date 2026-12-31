@@ -1,0 +1,11 @@
+# plinko-pick-bin-06 (game D plinko, "Game 6") — 31 Dec 08:10 UTC run
+Why D: QUEUE 2 (31 Dec F R10, 1 Jan E G14 pending) -> 2 Jan 17:00 empty; 1 Jan is E so a non-E game; D has had the fewest turns (last D: G5 23 Nov).
+Faces: none (balls 30 px < 40 px).
+Rule sheet: 36 balls drop one by one from a sliding dropper through a 10-row peg board into 4 colored bins (RED, BLUE, YELLOW, GREEN). A ball counts for a bin the moment it first touches that bin's floor or a ball resting in it, and stays there. After the last ball the bin with the most balls wins (no tie). Last winner GREEN wears the crown at the start.
+Engine (opt-in V6=1, tools/plinko/page.html; G5 review fixes): live count inside each bin, "<COLOR> is closing in! 👀" / "TIED! 😬 A = B" / "<COLOR> leads by N · K balls left" second-line callouts, stale "takes the lead" dropped once a later landing ties/overtakes, lead flash allowed from 4.05 s, confetti 3.2 s, winner bin pulses, FOLLOWS=2.0 env.
+Rebuild: cd tools/plinko && I0=.62 I1=.26 MINT=17 MAXT=21.5 LASTFALL=4.4 PRE=2.0 TAIL=4.4 LASTDECIDES=1 GAME=6 LASTWIN=3 WINEX=3 V6=1 FOLLOWS=2.0 FOLLOWTEXT='Follow → a new one every day' node sim.js data.js 92000 && node check.js && TMPD=/tmp/claude-0/pk/build ./make.sh raw.mp4 4 && ../loopfade.sh raw.mp4 out.mp4 && ../ball-battle/gate.sh out.mp4 gate/
+Result: seed 92010 (4 parallel scans 92000/93000/94000/95000; 92000 hit after 11 tries, 94056 = YELLOW alt), RED 11 / BLUE 7 / YELLOW 10 / GREEN 8. Story: GREEN (champ) leads early, RED 9-8, YELLOW lands 5 in a row -> 10-9 lead at 14.65 s, RED ties 10-10 at 15.95 s, LAST BALL goes RED at 18.87 s (80 %) -> RED IS THE NEW CHAMP. 4 lead changes, 411 peg hits, tunnel 0, maxPen 0.11, maxStep/r 0.116, check.js PASS. Video 23.60 s.
+Caption: Game 6 👇 GREEN won Game 5. Pick a color before the first ball lands. Which bin gets the most? Follow for Game 7 #satisfying #physics #simulation #oddlysatisfying
+Title: Game 6 👇 Can GREEN win again? Pick a color! Which bin wins?
+Slot: 2 Jan 2027 17:00 Europe/London.
+Gate: 1080x1920 60 fps H.264 CRF 16 + AAC, 23.60 s, YAVG 37.5 / 36.3 (no black ends), -14.0 LUFS TP -2.5, 4k band -48.2 (34.2 dB below), spelling OK (pyspellchecker), safe zones clear, loopfade 0.4 s. GATE PASS.
