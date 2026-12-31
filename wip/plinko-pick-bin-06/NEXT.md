@@ -9,3 +9,6 @@ Caption: Game 6 👇 GREEN won Game 5. Pick a color before the first ball lands.
 Title: Game 6 👇 Can GREEN win again? Pick a color! Which bin wins?
 Slot: 2 Jan 2027 17:00 Europe/London.
 Gate: 1080x1920 60 fps H.264 CRF 16 + AAC, 23.60 s, YAVG 37.5 / 36.3 (no black ends), -14.0 LUFS TP -2.5, 4k band -48.2 (34.2 dB below), spelling OK (pyspellchecker), safe zones clear, loopfade 0.4 s. GATE PASS.
+Review v1 (subagent): 8.0 (hook 7, polish 8, clarity 8, pacing 8, payoff 9), LOGIC PASS -> scheduled 2 Jan 17:00, Metricool 495729394 PENDING (media from the commit-pinned raw URL 5e4a03d).
+Fixes for the NEXT D episode (engine, tools/plinko/page.html): 1) a landing during an existing tie shows "STILL TIED 😬 A = B · N left" instead of the generic line (4.5 s three-way tie, 16.5 s 10-10); 2) the crown moves from the old champ to the winner on the same frame as the champ title (now RED gets it 0.5 s later; a fly animation would be better); 3) a more urgent first 2 s: first ball sooner + a callout for the first point. Minor: confetti covers the winner's in-bin number for a moment.
+DONE: media/plinko-pick-bin-06. Next D: Game 7 with LASTWIN=0 (RED) WINEX=0.
