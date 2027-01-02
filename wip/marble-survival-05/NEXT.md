@@ -1,0 +1,11 @@
+# marble-survival-05 (game H shrinking floor, "Game 5", faces + voice) — 2 Jan 2027 08:10 UTC run
+Slot: 4 Jan 2027 17:00 Europe/London (3 Jan = E merge G15; 7-day window 29 Dec-4 Jan = G, E, F, D, H: 5 games).
+Rebuild: cd tools/marble-survival && MR=28 TE=26 MINT=21.5 MAXT=25.5 FIRSTMIN=2.2 FIRSTMAX=3.3 DUELMIN=2.5 BURST=3 MAXGAP=4 HUEMIN=70 GAME=5 PREVWIN=23 WINEX=23 TAIL=2.6 FAST=1.8 FASTPRE=.5 DANGER=50 CROWN0=.15 SEAMDIP=1 FASTLAST=1 node sim.js data.js 15069 && node faces.js data.js && node check.js && TMPD=/tmp/claude-0/ms/build ./make.sh <raw.mp4> 4 && ../loopfade.sh <raw.mp4> <out.mp4> 0.4 && ./gate.sh <out.mp4> <dir>
+New engine options (all opt-in, from the H4 review): HUEMIN (final 2 at least N deg of hue apart: #11 magenta vs #10 green), FIRSTMAX (first fall by 3.3 s: 2.3 s), FAST/FASTN/DANGER/FASTPRE (calm FINAL-2 stretches 1.8x, timer = true sim time), CROWN0 (crown with the SURVIVES text), SEAMDIP (HUD text, bar and scene dip to dark together before the loop fade), FASTLAST (last loser falls in 0.4 s sim, no lingering in the slow-mo win); OUT of the last faller fades as the crown grows; confetti drawn under the winner and crown.
+Result: seed 15069 (4 parallel scans 15001/18001/21001/24001; 15069 found in 69 tries, 21082 also passed), #11 wins at 22.27 s, #10 falls last, 219 bumps, check.js PASS (tunnel 0, max overlap 0.07 px); voices 7. Video 26.33 s, final fall at 23.00 s (87 %).
+Gate: 1080x1920 60 fps H.264 CRF 16 + AAC, 26.33 s, YAVG 40.2 / 37.0, -14.0 LUFS TP -2.5, 4k band -49.3 (35.3 dB below), spelling OK (pyspellchecker), safe zones clear, loopfade 0.4 s.
+Review v1 (subagent): 6.8 (hook 7, polish 6, clarity 7, pacing 7, payoff 7), LOGIC PASS -> top 3 fixed once (seam dip, fast last fall + OUT, confetti under winner) -> schedule (no 2nd review: no logic error).
+Next H (Game 6, PREVWIN=11 WINEX=11): header panel 20 px lower (top edge on the 320 px line); stronger hook (first 1 s: a near-fall at the edge?); try a shorter tail so the payoff lands at <= 85 %.
+Caption: Game 5 😬 #23 won Game 4. 24 marbles, 1 floor that keeps shrinking. Off the edge = OUT. Pick a face before it starts 👇 Follow for Game 6 #satisfying #physics #simulation #oddlysatisfying
+Title: Game 5 😬 24 marbles, only 1 survives. Pick a face 👇
+DONE: media/marble-survival-05.

@@ -24,7 +24,7 @@ function gloss(cf,bx,by,r,al,glow){x.save();x.globalAlpha=al;x.translate(bx,by);
  x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.shadowBlur=0;x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(-r*.38,-r*.44,r*.25,r*.15,-.6,0,7);x.fill();x.restore()}
 function num(k,px,py,r,al){if(D.faces){py+=r*.46;r*=.66}x.save();x.globalAlpha=al;x.textAlign='center';x.textBaseline='middle';x.font=`900 ${Math.round(r*(k>=9?1.0:1.15))}px "DejaVu Sans"`;x.lineJoin='round';x.lineWidth=r*.3;x.strokeStyle='rgba(10,4,20,.95)';x.strokeText(k+1,px,py+r*.06);x.fillStyle='#fff';x.fillText(k+1,px,py+r*.06);x.restore()}
 function draw(tv){
- HF=1-ease((tv-(D.tmap.length/(D.vfps||60)-.62))/.15);
+ HF=1-ease((tv-(D.tmap.length/(D.vfps||60)-(D.seamDip?.78:.62)))/(D.seamDip?.32:.15));
  const VF=D.vfps||60,t=D.tmap[Math.min(D.tmap.length-1,Math.max(0,Math.round(tv*VF)))],FF=D.ffps,ff=Math.min(D.frames.length-1,Math.max(0,t*FF-1)),f0=Math.floor(ff),f1=Math.min(D.frames.length-1,f0+1),u=ff-f0;
  const F0=D.frames[f0],F1=D.frames[f1],L=i=>F0[i]+(F1[i]-F0[i])*u;
  const won=t>=ET,er=won?t-ET:-1,R=Rt(t),nf=countAt(fall,t),left=N-nf,lastF=nf?fall[nf-1]:null;
@@ -32,8 +32,8 @@ function draw(tv){
  // camera: zooms in as the floor shrinks (screen radius R*z never exceeds R0, so the floor stays inside the safe area)
  const z=cl(Math.pow(R0/R,.6),1,2.2);const OY=-10,sy=wy=>CY+(wy-CY)*z+OY;x.setTransform(z,0,0,z,CX*(1-z),CY*(1-z)+OY);
  // falling marbles BELOW the floor level (drawn first, shrink + darken as they drop)
- for(let k=0;k<N;k++){const e=fallAt[k];if(!e||t<e.t)continue;const s=t-e.t;if(s>1.1)continue;const q=ease(s/1.1),px=L(3*k),py=L(3*k+1);
-  x.save();x.filter=`brightness(${1-.6*q})`;gloss(COL(k),px,py+40*q*q,MR*(1-.7*q),1-q,0);x.restore();if(D.faces)Faces.draw(x,D.faces,k,t,px,py+40*q*q,MR*(1-.7*q),{lid:COL(k)(38),ey:-.3,alpha:1-q});if(s<.7)num(k,px,py+40*q*q,MR*(1-.7*q),(1-q)*(1-s/.7))}
+ for(let k=0;k<N;k++){const e=fallAt[k];if(!e||t<e.t)continue;const FD=(D.fastLast&&e===fall[fall.length-1])?.4:1.1,s=t-e.t;if(s>FD)continue;const q=ease(s/FD),px=L(3*k),py=L(3*k+1);
+  x.save();x.filter=`brightness(${1-.6*q})`;gloss(COL(k),px,py+40*q*q,MR*(1-.7*q),1-q,0);x.restore();if(D.faces)Faces.draw(x,D.faces,k,t,px,py+40*q*q,MR*(1-.7*q),{lid:COL(k)(38),ey:-.3,alpha:1-q});if(s<.7*FD/1.1)num(k,px,py+40*q*q,MR*(1-.7*q),(1-q)*(1-s/(.7*FD/1.1)))}
  // platform shadow + floor
  x.save();x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(CX,CY+26,R+6,R+10,0,0,7);x.fill();x.restore();
  x.save();x.beginPath();x.arc(CX,CY,R,0,7);x.clip();x.drawImage(fl,0,0);
@@ -44,16 +44,17 @@ function draw(tv){
  if(!won&&t>D.TS){x.save();x.strokeStyle='rgba(255,90,120,.35)';x.lineWidth=2;x.setLineDash([10,14]);x.lineDashOffset=-t*40;x.beginPath();x.arc(CX,CY,Math.max(4,R-22),0,7);x.stroke();x.restore()}
  // fall pops at the edge
  for(const e of fall){const s=t-e.t;if(s<0||s>.55)continue;const q=s/.55;x.save();x.globalAlpha=.85*(1-q);x.strokeStyle=COL(e.m)(70);x.lineWidth=5*(1-q)+1;x.beginPath();x.arc(e.x,e.y,MR+40*ease(q),0,7);x.stroke();x.restore();
-  const up=sy(e.y-MR-50)>660&&(e.y<CY||sy(e.y+MR+80)>1420);txt('OUT',up?e.y-MR-16-30*q:e.y+MR+46+30*q,30,'#ff6b81',1-q,cl(e.x,120,870),200)}
+  const up=sy(e.y-MR-50)>660&&(e.y<CY||sy(e.y+MR+80)>1420);/* 2 Jan 2027: the final faller's OUT fades out as the crown grows (review: they overlapped) */txt('OUT',up?e.y-MR-16-30*q:e.y+MR+46+30*q,30,'#ff6b81',(1-q)*(e===fall[fall.length-1]&&won?1-ease(er/.15):1),cl(e.x,120,870),200)}
+ // win confetti
+ if(won&&er<2.2){const wp=[L(3*D.win),L(3*D.win+1)],k2=er/2.2;x.save();x.shadowColor='#ffd23f';x.shadowBlur=10;for(let i=0;i<54;i++){const a=i*2.39996,h=((i*37)%11)/10,rr=MR*1.75+(240+420*h)*er,/* 19 Nov: confetti starts outside the grown winner, never over its face */px=wp[0]+Math.cos(a)*rr,py=wp[1]+Math.sin(a)*rr+300*er*er;x.globalAlpha=Math.max(0,1-k2)*.95;x.fillStyle=i%3===0?'#fff':i%3===1?'#ffd23f':COL(D.win)(62);x.beginPath();x.arc(px,py,7*(1-k2)+2.5,0,7);x.fill()}x.restore()}
  // marbles on the floor
  const bl=countAt(bmp,t);for(let k=0;k<N;k++){const e=fallAt[k];if(e&&t>=e.t)continue;const px=L(3*k),py=L(3*k+1),isW=won&&k===D.win;
   if(isW){x.save();x.globalAlpha=.7;const g3=x.createRadialGradient(px,py,MR*.8,px,py,MR*3);g3.addColorStop(0,'rgba(255,215,80,.9)');g3.addColorStop(1,'rgba(255,215,80,0)');x.fillStyle=g3;x.beginPath();x.arc(px,py,MR*3,0,7);x.fill();x.restore()}
   const sc=isW?1+.35*ease(er/.5):1;gloss(COL(k),px,py,MR*sc,1,left<=3&&!won?22:12);if(D.faces)Faces.draw(x,D.faces,k,t,px,py,MR*sc,{lid:COL(k)(38),ey:-.3});num(k,px,py,MR*sc,1)
-  if(isW&&er>.2){/* 19 Nov: never into the HUD panel (bottom y 607): if the crown top would reach y<622, put it beside the winner, towards the centre */const cs=70*ease((er-.2)/.3),cy0=py-MR*sc-26;if(sy(cy0-.85*70)>=622)txt('👑',cy0,cs,'#fff',1,px,200);else txt('👑',py+24,cs,'#fff',1,px+(px<CX?1:-1)*(MR*sc+48),200)}}
- // win confetti
- if(won&&er<2.2){const wp=[L(3*D.win),L(3*D.win+1)],k2=er/2.2;x.save();x.shadowColor='#ffd23f';x.shadowBlur=10;for(let i=0;i<54;i++){const a=i*2.39996,h=((i*37)%11)/10,rr=MR*1.75+(240+420*h)*er,/* 19 Nov: confetti starts outside the grown winner, never over its face */px=wp[0]+Math.cos(a)*rr,py=wp[1]+Math.sin(a)*rr+300*er*er;x.globalAlpha=Math.max(0,1-k2)*.95;x.fillStyle=i%3===0?'#fff':i%3===1?'#ffd23f':COL(D.win)(62);x.beginPath();x.arc(px,py,7*(1-k2)+2.5,0,7);x.fill()}x.restore()}
+  const C0=D.crown0===undefined?.2:D.crown0;if(isW&&er>C0){/* 19 Nov: never into the HUD panel (bottom y 607): if the crown top would reach y<622, put it beside the winner, towards the centre */const cs=70*ease((er-C0)/.3),cy0=py-MR*sc-26;if(sy(cy0-.85*70)>=622)txt('👑',cy0,cs,'#fff',1,px,200);else txt('👑',py+24,cs,'#fff',1,px+(px<CX?1:-1)*(MR*sc+48),200)}}
  if(won&&er<.25){x.fillStyle=`rgba(255,240,200,${.07*(1-er/.25)})`;x.fillRect(0,0,W,H)}
  x.setTransform(1,0,0,1,0,0);
+ if(D.seamDip&&HF<1){x.fillStyle=`rgba(5,3,12,${.93*(1-HF)})`;x.fillRect(0,0,W,H)}/* 2 Jan 2027 review: the scene dips to dark with the HUD, so the loop fade goes dark panel -> frame 0 */
  const vg=x.createRadialGradient(W/2,H*.5,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=vg;x.fillRect(0,0,W,H);
  // top panel: hook + live counters
  x.save();x.fillStyle='rgba(8,8,30,.84)';x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;x.beginPath();x.roundRect(70,322,860,286,30);x.fill();x.stroke();x.restore();
@@ -63,7 +64,7 @@ function draw(tv){
  else{const s=1+.22*Math.exp(-er*5);txt(`#${D.win+1} SURVIVES 👑`,394,66*s,COL(D.win)(66),1);txt(`Last of 24 · Did you pick #${D.win+1}? 💬`,450,36,'#fff',ease((er-.1)/.25))}
  const ry=548;txt(`LEFT ${left}/${N}`,ry,left<=3?54:48,left<=3?'#ff6b81':'#fff',1,118,330,'left');
  txt(`FLOOR ${Math.round(100*R*R/(R0*R0))}%`,ry-6,34,`hsl(${HUE},90%,78%)`,1,585,240);txt(`⏱ ${Math.min(t,ET).toFixed(1)} s`,ry-6,34,'#fff',1,722,190,'left');
- {const pc=R*R/(R0*R0);x.save();x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.roundRect(470,ry+8,420,12,6);x.fill();x.fillStyle=`hsl(${HUE},90%,62%)`;x.shadowColor=`hsl(${HUE},100%,60%)`;x.shadowBlur=8;x.beginPath();x.roundRect(470,ry+8,420*pc,12,6);x.fill();x.restore()}
+ {const pc=R*R/(R0*R0);x.save();if(D.seamDip)x.globalAlpha=HF;x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.roundRect(470,ry+8,420,12,6);x.fill();x.fillStyle=`hsl(${HUE},90%,62%)`;x.shadowColor=`hsl(${HUE},100%,60%)`;x.shadowBlur=8;x.beginPath();x.roundRect(470,ry+8,420*pc,12,6);x.fill();x.restore()}
  // follow call, last FS seconds
  {const DUR=D.tmap.length/VF,FS=2.6,fa=ease((tv-(DUR-FS))/.15)*HF;if(fa>0){const PY=1392;/* below the zoomed final floor (screen radius ~280 px), above the bottom safe zone */x.save();x.globalAlpha=fa;x.fillStyle='rgba(8,8,30,.88)';x.strokeStyle='rgba(255,210,63,.7)';x.lineWidth=3;x.beginPath();x.roundRect(CX-350,PY-62,700,98,49);x.fill();x.stroke();x.restore();txt(D.followText||'Follow → a new one every day',PY+5,52,'#ffd23f',fa/(HF||1),CX,640)}}
  return c.toDataURL('image/jpeg',0.93)}

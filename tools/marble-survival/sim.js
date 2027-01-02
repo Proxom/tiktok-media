@@ -49,17 +49,23 @@ function run(seed){const rnd=rng(seed),gs=()=>{let u=0;for(let q=0;q<4;q++)u+=rn
  return{frames,events,endT,win,seed,tunnel,maxPen,maxStep,late,phiP:[p0,a1,a2,f1,f2]};
 }
 const MINT=E_('MINT',22),MAXT=E_('MAXT',26),DUELMIN=E_('DUELMIN',3),FIRSTMIN=E_('FIRSTMIN',2.2),BURST=E_('BURST',4),WINEX=(process.env.WINEX||'').split(',').filter(v=>v).map(Number);let res=null;const log=[];
+// 2 Jan 2027 (H4 review): HUEMIN = min hue distance (deg) between the final 2 marbles (renderer hue of marble i = i*137.508 mod 360), so the duel is two clearly different colors
+const HUE=i=>(i*137.508)%360,hueOK=r=>{const H0=E_('HUEMIN',0);if(!H0)return true;const f=r.events.filter(e=>e.type==='fall'),a=HUE(r.win),b=HUE(f[f.length-1].m),d=Math.abs(a-b);return Math.min(d,360-d)>=H0};
 for(let s=SEED;s<SEED+3000;s++){const r=run(s);if(r.fail){log.push(s+':'+r.fail);continue}
  const fl=r.events.filter(e=>e.type==='fall').map(e=>e.t);let burst=0;for(let i=0;i<fl.length;i++){let k=0;for(let j=i;j<fl.length&&fl[j]-fl[i]<1;j++)k++;burst=Math.max(burst,k)}
  const duel=fl[fl.length-1]-fl[fl.length-2],gaps=fl.slice(1).map((v,i)=>v-fl[i]),mg=Math.max(...gaps);
  log.push(`${s}: end ${r.endT.toFixed(1)} first ${fl[0].toFixed(1)} duel ${duel.toFixed(1)} burst ${burst} maxgap ${mg.toFixed(1)} win ${r.win+1}`);
- if(r.endT>MINT&&r.endT<MAXT&&fl[0]>FIRSTMIN&&duel>DUELMIN&&burst<=BURST&&mg<E_('MAXGAP',4.5)&&r.tunnel===0&&r.late===0&&r.maxPen<1&&WINEX.indexOf(r.win+1)<0){res=r;break}}
+ if(r.endT>MINT&&r.endT<MAXT&&fl[0]>FIRSTMIN&&duel>DUELMIN&&burst<=BURST&&mg<E_('MAXGAP',4.5)&&r.tunnel===0&&r.late===0&&r.maxPen<1&&WINEX.indexOf(r.win+1)<0&&fl[0]<E_('FIRSTMAX',99)&&hueOK(r)){res=r;break}}
 if(!res){console.log(log.slice(-30).join('\n'));process.exit(1)}
 const fl=res.events.filter(e=>e.type==='fall');
 console.log('seed',res.seed,'winner #'+(res.win+1),'end',res.endT.toFixed(2),'falls',fl.map(e=>(e.m+1)+'@'+e.t.toFixed(1)).join(' '),'bumps',res.events.filter(e=>e.type==='bump').length,'maxPen',res.maxPen.toFixed(2),'maxStep/r',res.maxStep.toFixed(3),'tunnel',res.tunnel,'tried',log.length);
-Object.assign(res,{Rstop:Rt(res.endT),SIG,FR,K,N,CX,CY,R0,REND,TS,TE,MR,G0,GK,ffps:FPS,game:E_('GAME',0),prevWin:E_('PREVWIN',0)});
+Object.assign(res,{Rstop:Rt(res.endT),SIG,FR,K,N,CX,CY,R0,REND,TS,TE,MR,G0,GK,ffps:FPS,game:E_('GAME',0),prevWin:E_('PREVWIN',0),crown0:E_('CROWN0',.2),seamDip:E_('SEAMDIP',0),fastLast:E_('FASTLAST',0)});
+// 2 Jan 2027 (H4 review: dead FINAL-2 stretch): FAST>1 plays calm stretches faster (timer still shows true sim time) while FASTN or fewer are left
+// and no floor marble is within DANGER px of the edge; never in the last FASTPRE s before the slow-motion win window.
+const FAST=E_('FAST',1),FASTN=E_('FASTN',2),DANGER=E_('DANGER',70),FASTPRE=E_('FASTPRE',1.2);
+const calm=ts=>{const k=Math.min(res.frames.length-1,Math.max(0,Math.round(ts*60)-1)),F=res.frames[k],R=Rt(ts);let on=0,near=false;for(let i=0;i<N;i++){if(!F[3*i+2])continue;on++;if(Math.hypot(F[3*i]-CX,F[3*i+1]-CY)>R-DANGER)near=true}return on<=FASTN&&!near};
 {const SP=E_('SLOW',.4),s0=res.endT-E_('S0',1.0),s1=res.endT+E_('S1',.45),end=res.frames.length/60-.02,VF=60;res.vfps=VF;const tm=[];let ts=0,sp=1;
- while(ts<end){tm.push(+ts.toFixed(4));const tg=(ts>=s0&&ts<s1)?SP:1;sp+=(tg-sp)*Math.min(1,(1/VF)/.12);ts+=sp/VF}
+ while(ts<end){tm.push(+ts.toFixed(4));const tg=(ts>=s0&&ts<s1)?SP:(FAST>1&&ts<s0-FASTPRE&&calm(ts))?FAST:1;sp+=(tg-sp)*Math.min(1,(1/VF)/.12);ts+=sp/VF}
  res.tmap=tm;console.log('video dur',(tm.length/VF).toFixed(2),'final fall at video t',(tm.findIndex(v=>v>=res.endT)/VF).toFixed(2))}
 // tilt + gravity per video frame time for the renderer (arrow)
 res.tilt=res.frames.map((_,k)=>{const t=(k+1)/60,[p0,a1,a2,f1,f2]=res.phiP;return +(p0+(W1/f1)*Math.sin(f1*t+a1)+(W2/f2)*Math.sin(f2*t+a2)+.35*t).toFixed(4)});
